@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Sarah Meeting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* One room, one column. The player sets the pace. Brain notes arrive after each moment, some with a napkin sketch that changes. Single theme by choice. */
+:root{
+  --paper:#ECEFEE; --ink:#15181A; --mute:#667075; --line:#C9CFCE;
+  --threat-red:#E9185A; --card-red:#C2104A; --gold:#CFB75E; --pen:#1E3A8A;
+  --say:"Newsreader",Georgia,serif; --ui:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --hand:"Caveat","Segoe Print",cursive;
+  --threat:0; --t:1.12rem; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:calc(var(--threat)*.8);transition:opacity 1.2s ease;
+  background:radial-gradient(ellipse at 50% 45%,transparent calc(66% - var(--threat)*34%),rgba(12,12,14,.9) 100%)}
+#app{height:100%;display:flex;flex-direction:column;max-width:40rem;margin:0 auto;padding:0 20px}
+.where{display:flex;justify-content:space-between;gap:12px;padding:16px 0 12px;border-bottom:1px solid var(--line);
+  font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);position:relative;z-index:3}
+.card{margin:auto 0;padding:28px 0 36px;display:flex;flex-direction:column;gap:18px;position:relative;z-index:3}
+.who{font-family:var(--say);font-size:1.15rem;margin:0;max-width:34rem}
+.go{align-self:flex-start;background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:13px 26px;font-weight:700;font-size:1rem}
+.go:hover{background:#000}
+.small{font-size:.85rem;color:var(--mute);margin:0}
+.art{display:block;width:min(74%,230px);aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#fff}
+</style>
+<div class="vignette" aria-hidden="true"></div>
+<main id="app">
+  <header class="where" id="where" hidden><span id="when">Thursday, 2:00 pm</span><span id="place">Small conference room</span></header>
+
+  <style>
+  #intro .eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0}
+  #intro h1{font-family:var(--say);font-weight:600;font-size:2.4rem;line-height:1.05;margin:0;text-wrap:balance}
+  </style>
+  <section class="card" id="intro">
+    <img class="art" style="width:min(100%,300px)" src="1.png" alt="A small conference room seen from the doorway. Alex sits at the table reading his notes. The near chair is empty.">
+    <p class="eyebrow">Chapter one</p>
+    <h1>The Sarah Meeting</h1>
+    <p class="who">A short story you play. You are Sarah Thompson, a senior developer, on the afternoon of her quarterly review.</p>
+    <p class="who">You answer by tapping. Along the way, Dr. Chen's notes show what is happening in your brain.</p>
+    <button class="go" id="begin" type="button">Begin</button>
+    <p class="small">About three minutes. No sound. Prototype for playtesting, adapted from FAST Forward: A Leadership Fable © Jason Moore.</p>
+  </section>
+
+  <style>
+  .slip-paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:6px;
+    box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(21,24,26,.35)}
+  .slip-paper .tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .slip-paper h2{font-family:var(--say);font-weight:600;font-size:1.7rem;line-height:1.15;margin:2px 0 6px;text-wrap:balance}
+  .slip-paper dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.95rem}
+  .slip-paper dt{color:var(--mute)} .slip-paper dd{margin:0}
+  </style>
+  <section class="card" id="invite" hidden>
+    <div class="slip-paper">
+      <span class="tag" style="display:flex;align-items:center;gap:8px"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M2 3l8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Meeting invitation</span>
+      <h2>Quarterly performance review</h2>
+      <dl>
+        <dt>When</dt><dd>Thursday, 2:00 to 2:45 pm</dd>
+        <dt>Where</dt><dd>Small conference room</dd>
+        <dt>From</dt><dd>Alex Parker, your manager</dd>
+      </dl>
+    </div>
+    <p class="who">Three years on this team, longer than Alex has managed it.</p>
+    <button class="go" id="accept" type="button">Accept the invitation</button>
+  </section>
+
+  <style>
+  #room{flex:1;min-height:0;display:flex;flex-direction:column}
+  #log{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:18px 0 16px;
+    width:100%;max-width:calc(40rem - var(--threat)*8rem);margin:0 auto;transition:max-width 1.4s ease;position:relative;z-index:1}
+  .line{margin:0;flex:none;transition:opacity .9s ease;animation:in .45s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+  .line.old{opacity:.5}
+  .line.gone{opacity:.07}
+  .alex{font-family:var(--say);font-size:calc(var(--t)*2);line-height:1.22}
+  .alex::before{content:"Alex";display:block;font-family:var(--ui);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+  .alex .words::before{content:"\201C"} .alex .words::after{content:"\201D"}
+  .alex.far1{font-size:.98rem} .alex.far2{font-size:.86rem} .alex.far3{font-size:.76rem}
+  .alex.far1 .words{animation:away 11s ease-in .6s forwards}
+  .alex.far2 .words{animation:away 7s ease-in .5s forwards}
+  .alex.far3 .words{animation:away 4s ease-in .4s forwards}
+  .alex[class*="far"].old{opacity:1}
+  @keyframes away{to{opacity:.1}}
+  .alex .hit{color:var(--threat-red);font-weight:600;font-size:1.35em;line-height:1;display:inline-block;animation:hit 1.4s ease both}
+  @keyframes hit{0%{transform:scale(.7)}30%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .alex .but{font-weight:600}
+  .you{align-self:flex-end;max-width:85%;background:var(--ink);color:var(--paper);border-radius:14px 14px 3px 14px;padding:9px 14px;font-size:var(--t)}
+  .body{font-family:var(--say);font-style:italic;color:var(--mute);font-size:var(--t)}
+  .pic{display:flex;flex-direction:column;gap:8px}
+  .ph{width:150px;aspect-ratio:1;border:2px dashed var(--mute);border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:.9rem;background:rgba(255,255,255,.55)}
+
+  /* brain note: a napkin with handwriting, sometimes with the sketch */
+  .line.brain{position:relative;z-index:3;background:#fff;border:1px solid var(--line);padding:10px 14px 12px;transform:rotate(-.5deg);
+    box-shadow:0 10px 22px -16px rgba(21,24,26,.5);display:flex;flex-direction:column;gap:6px}
+  .line.brain.old{opacity:.8}
+  .brain .tag{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .brain .txt{font-family:var(--hand);font-size:1.36rem;line-height:1.18;color:var(--pen)}
+  .brain figure{margin:2px 0 0;display:flex;align-items:center;gap:14px}
+  .bw{position:relative;flex:none;width:min(50%,210px)}
+  .bw img{display:block;width:100%;height:auto;position:relative;z-index:1}
+  .bw .think{position:absolute;left:7%;top:24%;width:31%;height:40%;border-radius:50%;background:var(--gold);filter:blur(7px);transition:opacity 1s ease}
+  .bw .threat{position:absolute;z-index:2;left:46%;top:60%;width:9%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+    background:#fff;border:2px solid var(--threat-red)}
+  .bw .threat.l1{background:var(--threat-red);border-color:#fff;box-shadow:0 0 0 4px rgba(233,24,90,.25)}
+  .bw .threat.l2{background:var(--threat-red);border-color:#fff;width:12%;animation:glow 1s ease-in-out infinite}
+  .bw .threat.l3{background:var(--threat-red);border-color:#fff;width:15%;animation:glow .7s ease-in-out infinite}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 4px rgba(233,24,90,.3)}50%{box-shadow:0 0 0 16px rgba(233,24,90,.12),0 0 0 30px rgba(233,24,90,.06)}}
+  .key{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.45em;vertical-align:baseline}
+  .brain figcaption{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);display:grid;gap:1px}
+  .brain figcaption b{font-family:var(--hand);font-weight:700;font-size:1.4rem;line-height:1;letter-spacing:0;text-transform:none;color:var(--pen);margin-bottom:6px}
+  .brain figcaption b.hot{color:var(--threat-red)}
+  .brain.spent figure{display:none}
+  #tray{display:flex;flex-direction:column;gap:8px;padding:6px 0 16px;min-height:76px;position:relative;z-index:3}
+  .opt{text-align:left;background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:12px 15px;font-size:var(--t);font-weight:500;
+    transition:opacity .5s ease,background .15s ease;animation:in .35s ease both}
+  .opt:hover{background:var(--ink);color:var(--paper)}
+  .opt.slipping{animation:shake .34s linear}
+  .opt.dead{opacity:.14;pointer-events:none;border-style:dashed}
+  .opt.only{border-color:var(--threat-red);border-width:2px}
+  .opt.next{align-self:flex-end;text-align:center;background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;padding:11px 24px}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  </style>
+  <section id="room" hidden>
+    <div id="log" aria-live="polite"></div>
+    <div id="tray"></div>
+  </section>
+
+  <section class="card" id="after" hidden>
+    <p class="who">In the book, Sarah resigns three days later.</p>
+    <div class="slip-paper">
+      <span class="tag">To Alex Parker</span>
+      <p class="who" style="margin-top:6px">Please accept this email as my one-month notice.</p>
+    </div>
+    <p class="who">One meeting did not do that. It was the latest in a pattern of management she was no longer comfortable with.</p>
+    <button class="go" id="toAsk" type="button">Continue</button>
+  </section>
+
+  <style>
+  #ask{position:fixed;inset:0;z-index:5;background:var(--card-red);color:#fff;overflow-y:auto}
+  .rv{max-width:36rem;margin:0 auto;padding:44px 22px 56px;display:flex;flex-direction:column;gap:18px}
+  .rv .eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin:0;color:var(--gold)}
+  .rv h2{font-family:var(--say);font-weight:600;font-size:1.9rem;line-height:1.15;margin:0;text-wrap:balance}
+  .rv label{font-size:.95rem}
+  .rv textarea{width:100%;min-height:120px;border:0;border-radius:8px;padding:14px;font:inherit;font-size:1.05rem;color:var(--ink);background:#fff;resize:vertical}
+  .rv textarea:focus-visible{outline-color:#fff}
+  .rv .row{display:flex;flex-wrap:wrap;gap:10px}
+  .rv .btn{background:#fff;color:var(--card-red);border:0;border-radius:8px;padding:12px 22px;font-weight:700}
+  .rv .btn.ghost{background:transparent;color:#fff;border:1.5px solid #fff}
+  .rv .btn:focus-visible{outline-color:#fff}
+  .rv blockquote{margin:0;padding:14px 16px;background:rgba(255,255,255,.12);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;
+    font-family:var(--say);font-size:1.2rem;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+  .rv .lead{font-family:var(--say);font-size:1.25rem;line-height:1.35;margin:0}
+  .rv .fine{font-size:.82rem;line-height:1.5;margin:0;opacity:.9}
+  </style>
+  <section id="ask" hidden>
+    <div class="rv" id="askForm">
+      <p class="eyebrow">Before chapter two</p>
+      <h2>Based on your experience, what's one thing Alex could do differently that would have made that go well?</h2>
+      <label for="answer">Your answer</label>
+      <textarea id="answer" maxlength="600" placeholder="One thing Alex could do is…"></textarea>
+      <div class="row">
+        <button class="btn" id="save" type="button">That's my answer</button>
+        <button class="btn ghost" id="skip" type="button">Skip</button>
+      </div>
+      <p class="fine">In this prototype your answer stays on this device. Nothing is sent anywhere.</p>
+    </div>
+    <div class="rv" id="askDone" hidden>
+      <p class="eyebrow">Your answer</p>
+      <blockquote id="echo"></blockquote>
+      <p class="lead">Hold on to that. In chapter two, Alex tries something different with Sarah, and you can see how close you were.</p>
+      <div class="row">
+        <button class="btn" id="copy" type="button">Copy my answer</button>
+        <button class="btn ghost" id="again" type="button">Play chapter one again</button>
+      </div>
+      <p class="fine" id="copied" role="status"></p>
+      <p class="fine">Chapter two is not built yet.<br>Dr. Chen is a character from the book. Her notes are simplified science. "Threat system" is shorthand for several brain regions working together, and stress does not affect everyone the same way. Alex's two pieces of advice were written for this prototype and are not in the book.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)}, root=document.documentElement;
+  var log=$('#log'), tray=$('#tray');
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function mood(threat){ root.style.setProperty('--threat',threat); }
+  function show(id){ ['intro','invite','room','after','ask'].forEach(function(k){$('#'+k).hidden=(k!==id)}); $('#where').hidden=(id==='intro'||id==='ask'); }
+
+  function add(cls,html){
+    var p=document.createElement('div'); p.className='line '+cls; p.innerHTML=html; log.appendChild(p);
+    var kids=[].slice.call(log.children);
+    kids.slice(0,-6).forEach(function(n){n.remove()});
+    kids=[].slice.call(log.children);
+    kids.forEach(function(n,i){n.classList.toggle('old',i<kids.length-2)});
+    return p;
+  }
+  function alex(html,far){ return add('alex'+(far?' far'+far:''),'<span class="words">'+html+'</span>'); }
+  function body(text){return add('body',text)}
+  var ART={'2.png':'Seen from behind, Sarah sits holding her closed laptop against her chest. Alex faces her across the table, one hand on his notes.','3.png':'Sarah grips her closed laptop tightly against her chest, shoulders raised.'};
+  function pic(name,caption){return add('pic',(ART[name]?'<img class="art" src="'+name+'" alt="'+ART[name]+'">':'<div class="ph">'+name+'</div>')+(caption?'<span class="body">'+caption+'</span>':''))}
+
+  var S1=['watching','alert','firing','in charge'], S2=['clear','distracted','fading','mostly offline'], GLOW=[.8,.6,.3,.05];
+  function sketch(l){
+    return '<figure><div class="bw"><span class="think" style="opacity:'+GLOW[l]+'"></span><img src="brain.png" alt=""><span class="threat l'+l+'"></span></div>'
+      +'<figcaption><span><i class="key" style="background:#E9185A"></i>Threat system</span><b'+(l>0?' class="hot"':'')+'>'+S1[l]+'</b>'
+      +'<span><i class="key" style="background:#CFB75E"></i>Thinking brain</span><b'+(l>1?' class="hot"':'')+'>'+S2[l]+'</b></figcaption></figure>';
+  }
+  function noteHTML(text,l){ return '<span class="tag">Dr. Chen says:</span><span class="txt">'+text+'</span>'+(l==null?'':sketch(l)); }
+  function tap(label){
+    return new Promise(function(done){
+      tray.innerHTML='';
+      var b=document.createElement('button'); b.type='button'; b.className='opt next'; b.textContent=label||'Continue';
+      b.addEventListener('click',function(){ tray.innerHTML=''; done(); });
+      tray.appendChild(b); try{b.focus({preventScroll:true})}catch(e){}
+    });
+  }
+  async function note(text,l){
+    var n=add('brain',noteHTML(text,l)); await tap(); n.classList.add('spent');
+  }
+  function choose(opts){
+    return new Promise(function(done){
+      tray.innerHTML='';
+      opts.forEach(function(o){
+        if(typeof o==='string') o={t:o};
+        var b=document.createElement('button'); b.type='button'; b.className='opt'+(o.only?' only':''); b.textContent=o.t;
+        b.addEventListener('click',function(){
+          if(o.off){ b.remove(); add('brain',noteHTML(o.why)); return; }
+          var said=b.textContent; tray.innerHTML=''; add('you',said); done(said);
+        });
+        tray.appendChild(b);
+      });
+    });
+  }
+
+  async function play(){
+    log.innerHTML=''; tray.innerHTML=''; mood(0);
+    $('#when').textContent='Thursday, 2:00 pm'; $('#place').textContent='Small conference room';
+    show('room');
+
+    pic('2.png');
+    await wait(700);
+    mood(.08);
+    alex("I appreciate you taking the time to meet, Sarah. I've prepared some feedback on your performance this quarter.");
+    await choose(["Sure. Where would you like to start?","Thanks. I'd like to talk about the security work."]);
+    await wait(400);
+    await note("A formal review is almost always a trigger, even if we are a high performer. Your threat system is on alert.",0);
+
+    var praise=alex("You're one of our strongest technical contributors.");
+    await choose(["Thank you. That means a lot.","I've worked hard on that."]);
+    await wait(400);
+    await note("Praise registers, but only very lightly. The brain gives bad news more weight than good.");
+
+    mood(.45); praise.classList.add('gone');
+    alex('<span class="but">But</span> I\'ve noticed some concerns about your communication style in team meetings.');
+    await wait(900);
+    pic('3.png','Your shoulders tighten. Your knuckles go white on the laptop.');
+    await choose([
+      {t:"Can you tell me more about what you've seen?",off:true,
+       why:"That kind of question demonstrates curiosity, but when we're stressed chemicals in the brain pull the attention away from our 'thinking' brain. Instead, our response is more likely to be more guarded."},
+      "What concerns?"
+    ]);
+    await wait(400);
+    await note("As soon as you heard the 'But…' your threat system flagged a danger signal, and the praise completely disappeared.",2);
+
+    mood(.7);
+    alex('For instance, in last month\'s architecture review, your approach came across as, well, a bit <span class="hit">aggressive</span>. When junior developers share ideas, they need a safe space to…');
+    await choose([{t:"Aggressive?",only:true}]);
+    await wait(500);
+    add('you',"I was direct. Those proposals had security implications that needed to be addressed.");
+    await wait(500);
+    await note("Under threat, attention narrows. One word filled your view and the rest of his sentence didn't register.");
+
+    await choose([{t:"Was I wrong about the security risk?",only:true}]);
+    await wait(700);
+    mood(.82);
+    alex("But it's about how we deliver the message.");
+    await wait(900);
+    body('Alex does not answer the question.');
+    await wait(400);
+    await note("Alex's threat system has fired too. He cannot think clearly either, so he grabs for his script. For you, a question left hanging is one more perceived threat.");
+
+    mood(.88);
+    alex("I have some suggestions for how you could handle these situations better.");
+    await choose([{t:"Sure, but can I tell you what I think would help?",off:true,
+       why:"Offering an idea means risking more criticism. With the threat system in charge, to stay safe, you're much more likely to keep your opinions to yourself."},"Sure, whatever."]);
+    await wait(500);
+    pic('4.png','You nod. Your jaw is tight.');
+    await tap();
+    await note("Advice you did not ask for takes away your sense of control. People push back or shut down to get it back.");
+
+    mood(.93);
+    alex("First, try pausing before you respond to someone's proposal.",1);
+    await choose(["OK.","Fine."]);
+    await wait(400);
+    await note("His words reach your ears, then slip away. The thinking brain that could learn from them is busy defending you.",3);
+
+    mood(.97);
+    alex("Second, open with what you like about the idea before you raise a problem.",2);
+    await choose(["Sure."]);
+    await wait(500);
+
+    mood(1);
+    alex("Does that all make sense?",3);
+    await choose(["Yes."]);
+    await wait(800);
+    body('You are looking at your shoes.');
+    await wait(500);
+    await note("You have left the conversation, even though it is still going.");
+
+    mood(0);
+    $('#when').textContent='Three days later'; $('#place').textContent='Your desk';
+    show('after'); $('#toAsk').focus();
+  }
+
+  var KEY='sarah-meeting-answer';
+  function finish(text){
+    try{ if(text) localStorage.setItem(KEY,text); }catch(e){}
+    $('#echo').textContent=text||'You skipped this one.'; $('#copy').hidden=!text; $('#copied').textContent='';
+    $('#askForm').hidden=true; $('#askDone').hidden=false; $('#ask').scrollTop=0;
+  }
+  $('#begin').addEventListener('click',function(){ show('invite'); $('#accept').focus(); });
+  $('#accept').addEventListener('click',play);
+  $('#toAsk').addEventListener('click',function(){
+    show('ask'); $('#askForm').hidden=false; $('#askDone').hidden=true;
+    try{ var old=localStorage.getItem(KEY); if(old) $('#answer').value=old; }catch(e){}
+    $('#ask').scrollTop=0; $('#answer').focus();
+  });
+  $('#save').addEventListener('click',function(){
+    var t=$('#answer').value.trim(); if(!t){ $('#answer').focus(); return; } finish(t);
+  });
+  $('#skip').addEventListener('click',function(){ finish(''); });
+  $('#copy').addEventListener('click',function(){
+    var t=$('#echo').textContent;
+    try{ navigator.clipboard.writeText(t).then(function(){$('#copied').textContent='Copied.'},function(){$('#copied').textContent='Copy did not work here. Select the text above and copy it.'}); }
+    catch(e){ $('#copied').textContent='Copy did not work here. Select the text above and copy it.'; }
+  });
+  $('#again').addEventListener('click',function(){ show('intro'); $('#begin').focus(); });
+})();
+</script>
+</body>
+</html>
