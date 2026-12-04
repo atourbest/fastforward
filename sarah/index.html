@@ -37,7 +37,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
 .go{align-self:flex-start;background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:13px 26px;font-weight:700;font-size:1rem}
 .go:hover{background:#000}
 .small{font-size:.85rem;color:var(--mute);margin:0}
-.art{display:block;width:min(74%,230px);aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#fff}
+.art{display:block;width:min(100%,300px);aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#fff;margin:0 auto}
 </style>
 <div class="vignette" aria-hidden="true"></div>
 <main id="app">
@@ -48,7 +48,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
   #intro h1{font-family:var(--say);font-weight:600;font-size:2.4rem;line-height:1.05;margin:0;text-wrap:balance}
   </style>
   <section class="card" id="intro">
-    <img class="art" style="width:min(100%,300px)" src="1.png" alt="A small conference room seen from the doorway. Alex sits at the table reading his notes. The near chair is empty.">
+    <img class="art" src="2.png" alt="Seen from behind, Sarah sits holding her closed laptop against her chest. Alex faces her across the table, one hand on his notes.">
     <p class="eyebrow">Chapter one</p>
     <h1>The Sarah Meeting</h1>
     <p class="who">A short story you play. You are Sarah Thompson, a senior developer, on the afternoon of her quarterly review.</p>
@@ -82,7 +82,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
   <style>
   #room{flex:1;min-height:0;display:flex;flex-direction:column}
   #log{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:18px 0 16px;
-    width:100%;max-width:calc(40rem - var(--threat)*8rem);margin:0 auto;transition:max-width 1.4s ease;position:relative;z-index:1}
+    width:100%;max-width:calc(40rem - var(--threat)*8rem);margin:0 auto;transition:max-width 1.4s ease}
   .line{margin:0;flex:none;transition:opacity .9s ease;animation:in .45s ease both}
   @keyframes in{from{opacity:0;transform:translateY(6px)}}
   .line.old{opacity:.5}
@@ -90,24 +90,19 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
   .alex{font-family:var(--say);font-size:calc(var(--t)*2);line-height:1.22}
   .alex::before{content:"Alex";display:block;font-family:var(--ui);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
   .alex .words::before{content:"\201C"} .alex .words::after{content:"\201D"}
-  .alex.far1{font-size:.98rem} .alex.far2{font-size:.86rem} .alex.far3{font-size:.76rem}
-  .alex.far1 .words{animation:away 11s ease-in .6s forwards}
-  .alex.far2 .words{animation:away 7s ease-in .5s forwards}
-  .alex.far3 .words{animation:away 4s ease-in .4s forwards}
+  .alex.far1 .words,.alex.far2 .words,.alex.far3 .words{animation:away 12s ease-in 1.2s forwards}
   .alex[class*="far"].old{opacity:1}
-  @keyframes away{to{opacity:.1}}
+  @keyframes away{to{opacity:.04}}
   .alex .hit{color:var(--threat-red);font-weight:600;font-size:1.35em;line-height:1;display:inline-block;animation:hit 1.4s ease both}
   @keyframes hit{0%{transform:scale(.7)}30%{transform:scale(1.18)}100%{transform:scale(1)}}
   .alex .but{font-weight:600}
   .you{align-self:flex-end;max-width:85%;background:var(--ink);color:var(--paper);border-radius:14px 14px 3px 14px;padding:9px 14px;font-size:var(--t)}
   .body{font-family:var(--say);font-style:italic;color:var(--mute);font-size:var(--t)}
-  .pic{display:flex;flex-direction:column;gap:8px}
-  .ph{width:150px;aspect-ratio:1;border:2px dashed var(--mute);border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:.9rem;background:rgba(255,255,255,.55)}
 
   /* brain note: a napkin with handwriting, sometimes with the sketch */
   .line.brain{position:relative;z-index:3;background:#fff;border:1px solid var(--line);padding:10px 14px 12px;transform:rotate(-.5deg);
     box-shadow:0 10px 22px -16px rgba(21,24,26,.5);display:flex;flex-direction:column;gap:6px}
-  .line.brain.old{opacity:.8}
+  .line.brain.old{opacity:1}
   .brain .tag{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
   .brain .txt{font-family:var(--hand);font-size:1.36rem;line-height:1.18;color:var(--pen)}
   .brain figure{margin:2px 0 0;display:flex;align-items:center;gap:14px}
@@ -126,6 +121,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
   .brain figcaption b.hot{color:var(--threat-red)}
   .brain.spent figure{display:none}
   #tray{display:flex;flex-direction:column;gap:8px;padding:6px 0 16px;min-height:76px;position:relative;z-index:3}
+  .tray-label{align-self:flex-start;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:var(--paper);border-radius:4px;padding:2px 8px;margin:0}
   .opt{text-align:left;background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:12px 15px;font-size:var(--t);font-weight:500;
     transition:opacity .5s ease,background .15s ease;animation:in .35s ease both}
   .opt:hover{background:var(--ink);color:var(--paper)}
@@ -211,9 +207,6 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
   }
   function alex(html,far){ return add('alex'+(far?' far'+far:''),'<span class="words">'+html+'</span>'); }
   function body(text){return add('body',text)}
-  var ART={'2.png':'Seen from behind, Sarah sits holding her closed laptop against her chest. Alex faces her across the table, one hand on his notes.','3.png':'Sarah grips her closed laptop tightly against her chest, shoulders raised.'};
-  function pic(name,caption){return add('pic',(ART[name]?'<img class="art" src="'+name+'" alt="'+ART[name]+'">':'<div class="ph">'+name+'</div>')+(caption?'<span class="body">'+caption+'</span>':''))}
-
   var S1=['watching','alert','firing','in charge'], S2=['clear','distracted','fading','mostly offline'], GLOW=[.8,.6,.3,.05];
   function sketch(l){
     return '<figure><div class="bw"><span class="think" style="opacity:'+GLOW[l]+'"></span><img src="brain.png" alt=""><span class="threat l'+l+'"></span></div>'
@@ -234,7 +227,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
   }
   function choose(opts){
     return new Promise(function(done){
-      tray.innerHTML='';
+      tray.innerHTML='<p class="tray-label">Sarah\'s response</p>';
       opts.forEach(function(o){
         if(typeof o==='string') o={t:o};
         var b=document.createElement('button'); b.type='button'; b.className='opt'+(o.only?' only':''); b.textContent=o.t;
@@ -252,7 +245,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
     $('#when').textContent='Thursday, 2:00 pm'; $('#place').textContent='Small conference room';
     show('room');
 
-    pic('2.png');
+    body('You sit down. Your laptop stays closed, held against your chest.');
     await wait(700);
     mood(.08);
     alex("I appreciate you taking the time to meet, Sarah. I've prepared some feedback on your performance this quarter.");
@@ -268,7 +261,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
     mood(.45); praise.classList.add('gone');
     alex('<span class="but">But</span> I\'ve noticed some concerns about your communication style in team meetings.');
     await wait(900);
-    pic('3.png','Your shoulders tighten. Your knuckles go white on the laptop.');
+    body('Your shoulders tighten. Your knuckles go white on the laptop.');
     await choose([
       {t:"Can you tell me more about what you've seen?",off:true,
        why:"That kind of question demonstrates curiosity, but when we're stressed chemicals in the brain pull the attention away from our 'thinking' brain. Instead, our response is more likely to be more guarded."},
@@ -299,7 +292,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--threat-red);
     await choose([{t:"Sure, but can I tell you what I think would help?",off:true,
        why:"Offering an idea means risking more criticism. With the threat system in charge, to stay safe, you're much more likely to keep your opinions to yourself."},"Sure, whatever."]);
     await wait(500);
-    pic('4.png','You nod. Your jaw is tight.');
+    body('You nod. Your jaw is tight.');
     await tap();
     await note("Advice you did not ask for takes away your sense of control. People push back or shut down to get it back.");
 
