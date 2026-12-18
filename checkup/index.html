@@ -42,6 +42,7 @@ button { font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; bor
 button.primary { flex: 1 1 0; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .card { background: var(--tint); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.card .last { align-self: flex-start; margin-top: 8px; min-height: 44px; font-size: 15px; border-color: var(--accent); color: var(--accent-ink); background: var(--surface); }
 .card b { font-size: 14px; color: var(--fg); display: flex; align-items: center; gap: 8px; }
 .opts { display: flex; flex-direction: column; gap: 16px; }
 .opts button { text-align: start; min-height: 68px; padding: 12px 18px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -95,7 +96,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.9)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.0)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -182,7 +183,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
           QS.filter(q => q.p === p && sc[q.t]).sort((x, y) => isYes(sc[y.t]) - isYes(sc[x.t]))
             .map(q => '<div class="pick">' + (isYes(sc[q.t]) ? ICON.up : ICON.down) + '<span><span class="sr">' + (isYes(sc[q.t]) ? 'Agree: ' : 'Disagree: ') + '</span>' + esc(q.t) + '</span></div>').join('') +
           '</div>'; }).join('');
-  let ci = 0, cSaved = null, moving = false;
+  let ci = 0, cSaved = null, moving = false, viewing = false;
 
   function copyText(text, statusEl, okMsg) {
     const fallback = () => { statusEl.textContent = 'Copying is blocked here. Try again from the page in your browser.'; };
@@ -198,7 +199,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
       box.innerHTML = '<span class="eyebrow">Personal check-up</span><h1 tabindex="-1">How am I living FAST Forward?</h1>' +
         '<p class="help">' + N + ' statements about you. It takes about 3 minutes.</p>' +
         '<ol class="how">' + HOW.map(h => '<li><span>' + esc(h) + '</span></li>').join('') + '</ol>' +
-        (last ? '<div class="card"><b>Last check-up</b><span>' + esc(fmt(last.date)) + '</span></div>' : '');
+        (last ? '<div class="card"><b>Last check-up</b><span>' + esc(fmt(last.date)) + '</span><button type="button" class="last" id="clast">See my last results</button></div>' : '');
     } else if (ci <= N) {
       const q = QS[ci - 1], cur = cd().scores[q.t];
       box.innerHTML = '<h1 tabindex="-1">' + esc(q.t) + '</h1>' +
@@ -209,9 +210,9 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
         st.checks.unshift(nr); st.checkDraft = null; cSaved = nr.id; save();
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
-      box.innerHTML = '<span class="eyebrow">Your results</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
+      box.innerHTML = '<span class="eyebrow">Your results' + (rec.date ? ' · ' + esc(fmt(rec.date)) : '') + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
         resultsHtml(rec.scores) +
-        (cSaved ? '<p class="help">Saved on this device.</p>' : '') +
+        (cSaved && !viewing ? '<p class="help">Saved on this device.</p>' : '') +
         '<div class="nav"><button id="ccopy" type="button">Copy my answers</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>' +
         '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
         '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
@@ -243,7 +244,9 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
       return;
     }
     if (e.target.id === 'ccopy') { const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores }; copyText(checkText(rec.scores), $('cstatus'), 'Copied. Paste it into a message to your accountability buddy.'); }
-    if (e.target.id === 'cagain') { cSaved = null; ci = 0; renderCheck(true); }
+    if (e.target.id === 'cagain') { cSaved = null; viewing = false; ci = 0; renderCheck(true); }
+    // Opens the most recent saved results, without starting a new check-up.
+    if (e.target.id === 'clast' && st.checks[0]) { cSaved = st.checks[0].id; viewing = true; ci = QS.length + 1; renderCheck(true); }
   });
   renderCheck(false);
 
