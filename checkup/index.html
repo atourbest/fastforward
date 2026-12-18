@@ -53,6 +53,11 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .score { display: flex; align-items: center; gap: 16px; }
 .score b { font-family: var(--display); font-size: 64px; line-height: 1; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .score span { color: var(--muted); font-size: 15px; }
+.how { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: how; }
+.how li { display: flex; gap: 12px; align-items: flex-start; counter-increment: how; }
+.how li::before { content: counter(how); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.def { font-size: 14px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
+.res + .res { margin-top: 6px; }
 .segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
 .segs i { height: 14px; border-radius: 2px; }
 .segs .y { background: var(--accent); } .segs .n { background: var(--line); }
@@ -75,7 +80,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Prototype with first-draft statements. Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.3)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.4)</p>
 </div>
 
 <script>
@@ -118,9 +123,16 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   ].map(([p, t]) => ({ p, t }));
   const TERMS = [
     ['The FAST ask', 'Frequently Asking for Simple and Tactical, Forward-focused advice.'],
-    ['FAST360', 'Asking at least three people above, around and below you for advice, then following up a couple of months later.'],
+    ['FAST360', 'Asking at least one person above you, one peer and one person below you for advice, then following up a couple of months later.'],
     ['ETC1', 'Environment is everything, Track it all, Consistency beats intensity, 1 thing at a time. How you make a new habit stick.'],
     ['Did I do my best today?', 'A daily reflection on your focus, your effort, what you did, and your intention for tomorrow.']
+  ];
+  const DEF = Object.fromEntries(TERMS);
+  const HOW = [
+    'Read each statement and tap Agree or Disagree. The next one appears by itself.',
+    'Think about the last three months. Answer for what you actually do, not what you mean to do.',
+    'Tap Back if you want to change an answer.',
+    'At the end you get a score out of 100 and your top strengths and gaps. Only you see your answers.'
   ];
   // Which statements matter most, highest first (first draft). The top three gaps are the highest ranked statements
   // answered disagree, and the top three strengths the highest ranked answered agree.
@@ -146,7 +158,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
       '<div class="key"><span><i class="y"></i>Agree</span><span><i class="n"></i>Disagree</span></div>' +
       PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
         // One segment per statement, agreed first.
-        return '<div class="res"><b>' + PART_ICON[p] + esc(p) + '</b><div class="segs" role="img" aria-label="' + a.y + ' agree, ' + (a.n - a.y) + ' disagree">' +
+        return '<div class="res"><b>' + PART_ICON[p] + esc(p) + '</b><span class="def">' + esc(DEF[p]) + '</span><div class="segs" role="img" aria-label="' + a.y + ' agree, ' + (a.n - a.y) + ' disagree">' +
           '<i class="y"></i>'.repeat(a.y) + '<i class="n"></i>'.repeat(a.n - a.y) + '</div></div>'; }).join('') +
       picks('Strengths', 'strengths', yesList(sc), 'up') + picks('Gaps', 'gaps', noList(sc), 'down'); };
   let ci = 0, cSaved = null, moving = false;
@@ -163,8 +175,8 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     $('count').textContent = ci === 0 || ci > N ? '' : 'Statement ' + ci + ' of ' + N;
     if (ci === 0) {
       box.innerHTML = '<span class="eyebrow">Personal check-up</span><h1 tabindex="-1">How am I living FAST Forward?</h1>' +
-        '<p class="help">' + N + ' statements, one at a time, about you. Agree or disagree, thinking of the last three months. Only you see your answers.</p>' +
-        TERMS.map(([w, d]) => '<div class="card"><b>' + PART_ICON[w] + esc(w) + '</b><span>' + esc(d) + '</span></div>').join('') +
+        '<p class="help">' + N + ' statements about you. It takes about 3 minutes.</p>' +
+        '<ol class="how">' + HOW.map(h => '<li><span>' + esc(h) + '</span></li>').join('') + '</ol>' +
         (last ? '<div class="card"><b>Last check-up</b><span>' + esc(fmt(last.date)) + '</span></div>' : '');
     } else if (ci <= N) {
       const q = QS[ci - 1], cur = cd().scores[q.t];
