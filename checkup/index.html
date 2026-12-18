@@ -71,6 +71,22 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .ico.down circle { fill: var(--accent); } .ico.down path { stroke: #FFFFFF; }
 .status { font-size: 14px; color: var(--accent-ink); min-height: 21px; }
 .foot { font-size: 13px; color: var(--muted); text-align: center; }
+/* One-time sign-up: a sheet over the blurred check-up (same design as the Peers notebook gate). */
+.gate { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(20, 18, 20, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.gate-sheet { background: #1F1B1E; color: #F2EEF0; border-radius: 22px 22px 0 0; padding: 14px 24px calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; max-width: 520px; width: 100%; margin: 0 auto; }
+.gate-grip { width: 44px; height: 5px; border-radius: 3px; background: #3A3237; align-self: center; }
+.gate-product { margin: 10px 0 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 18px; line-height: 1.1; color: #FF6B8E; }
+.gate-title { margin: -6px 0 4px; text-align: center; font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: .08em; line-height: 1.1; color: #FFFFFF; }
+.gate ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.gate li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
+.gate li svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #FF6B8E; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gate input[type=email] { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 8px; border: 1.5px solid #4A4046; background: #141214; color: #F2EEF0; font: inherit; }
+.gate input[type=email]::placeholder { color: #8C8288; }
+.gate label.agree { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: #B3AAB0; line-height: 1.45; }
+.gate label.agree input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: #E31E54; }
+.gate button.go { min-height: 54px; border-radius: 8px; border: 0; background: #E31E54; color: #FFFFFF; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.gate .fine { margin: -4px 0 0; text-align: center; font-size: 14px; color: #B3AAB0; }
+.gate .gate-msg { margin: -6px 0 0; min-height: 20px; text-align: center; font-size: 14px; color: #F0B76A; }
 </style></head><body>
 
 <div class="app">
@@ -79,7 +95,25 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Prototype with first-draft statements. Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.6)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.7)</p>
+</div>
+
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form class="gate-sheet" id="gateForm" novalidate>
+    <div class="gate-grip" aria-hidden="true"></div>
+    <p class="gate-product">FAST Forward</p>
+    <h2 class="gate-title" id="gateTitle">CHECK-UP</h2>
+    <ul>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>12 quick statements on how you're living FAST Forward</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>See every statement you agree and disagree with, by element</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>New tools and updates when they launch</li>
+    </ul>
+    <input type="email" id="gateEmail" placeholder="your@email.com" autocomplete="email" inputmode="email" aria-label="Your email">
+    <label class="agree"><input type="checkbox" id="gateAgree"><span>I agree to receive emails from Jason Moore. You can unsubscribe at any time.</span></label>
+    <button type="submit" class="go" id="gateGo">Start my check-up</button>
+    <p class="gate-msg" id="gateMsg" role="status"></p>
+    <p class="fine">Only your email is shared. Your answers never leave this phone.</p>
+  </form>
 </div>
 
 <script>
@@ -212,6 +246,26 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     if (e.target.id === 'cagain') { cSaved = null; ci = 0; renderCheck(true); }
   });
   renderCheck(false);
+
+  // One-time email sign-up before the check-up (SendFox list 694896, "FAST Forward check-up").
+  // Shown on the live https site, or anywhere with ?gate in the address for previews.
+  const SIGNED = 'ff-checkup-signed-up', LIST_ID = 694896;
+  const gateApplies = location.protocol === 'https:' || new URLSearchParams(location.search).has('gate');
+  if (gateApplies && !localStorage.getItem(SIGNED)) { $('gate').hidden = false; document.documentElement.style.overflow = 'hidden'; }
+  $('gateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('gateEmail').value.trim(), msg = $('gateMsg'), btn = $('gateGo');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; return; }
+    if (!$('gateAgree').checked) { msg.textContent = 'Please tick the box to agree to emails.'; return; }
+    btn.disabled = true; msg.textContent = ''; btn.textContent = 'Starting\u2026';
+    try {
+      const r = await fetch('/.netlify/functions/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, listId: LIST_ID, consent: true }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+      try { localStorage.setItem(SIGNED, new Date().toISOString()); } catch (err) {}
+      $('gate').hidden = true; document.documentElement.style.overflow = '';
+    } catch (err) { msg.textContent = err.message; btn.disabled = false; btn.textContent = 'Start my check-up'; }
+  });
 }
 </script>
 </body></html>
