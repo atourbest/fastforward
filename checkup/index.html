@@ -50,9 +50,6 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .res > b { display: flex; align-items: center; gap: 8px; }
 .pico { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pico text { fill: var(--accent-ink); stroke: none; font: 700 9px var(--display); }
-.score { display: flex; align-items: center; gap: 16px; }
-.score b { font-family: var(--display); font-size: 64px; line-height: 1; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
-.score span { color: var(--muted); font-size: 15px; }
 .how { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: how; }
 .how li { display: flex; gap: 12px; align-items: flex-start; counter-increment: how; }
 .how li::before { content: counter(how); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
@@ -82,7 +79,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Prototype with first-draft statements. Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.5)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.6)</p>
 </div>
 
 <script>
@@ -101,10 +98,10 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   const PARTS = ['The FAST ask', 'FAST360', 'ETC1', 'Did I do my best today?'];
   const svgI = d => '<svg class="pico" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   const PART_ICON = {
-    'The FAST ask': svgI('<path d="M4 20.5V8.5a4.5 4.5 0 0 1 4.5-4.5h7a4.5 4.5 0 0 1 4.5 4.5v5a4.5 4.5 0 0 1-4.5 4.5H8z"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4"/><circle cx="12" cy="14.6" r=".4"/>'),
-    'FAST360': svgI('<circle cx="12" cy="4.5" r="2"/><circle cx="4.5" cy="17.5" r="2"/><circle cx="19.5" cy="17.5" r="2"/><path d="M9.5 6.2A8 8 0 0 0 4.6 13.5M19.4 13.5a8 8 0 0 0-4.9-7.3M7.5 20.3a8 8 0 0 0 9 0"/>'),
-    'ETC1': svgI('<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M7.5 9l1.5 1.5L12 7.5M7.5 15l1.5 1.5 3-3M14.5 9h2.5M14.5 15h2.5"/>'),
-    'Did I do my best today?': svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>')
+    'The FAST ask': svgI('<path d="M4 20.5V8.5a4.5 4.5 0 0 1 4.5-4.5h7a4.5 4.5 0 0 1 4.5 4.5v5a4.5 4.5 0 0 1-4.5 4.5H8z"/>'),
+    'FAST360': svgI('<circle cx="12" cy="7.5" r="2.6"/><path d="M7 19.5c0-2.9 2.2-5 5-5s5 2.1 5 5"/><circle cx="5" cy="9.5" r="2"/><path d="M1.5 18c0-2.2 1.6-3.8 3.5-3.8 .7 0 1.3.2 1.9.5"/><circle cx="19" cy="9.5" r="2"/><path d="M22.5 18c0-2.2-1.6-3.8-3.5-3.8-.7 0-1.3.2-1.9.5"/>'),
+    'ETC1': svgI('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12.5l3 3 5-6"/>'),
+    'Did I do my best today?': svgI('<path d="M2.5 17.5h19M6.5 17.5a5.5 5.5 0 0 1 11 0M12 6.5v2.5M5.3 10.3l1.6 1.6M18.7 10.3l-1.6 1.6M7 21h10"/>'),
   };
   const SCALE = [['yes', 'Agree'], ['no', 'Disagree']];
   const isYes = v => v === 'yes';
@@ -134,21 +131,18 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     'Read each statement and tap Agree or Disagree. The next one appears by itself.',
     'Answer for what you actually do, not what you mean to do.',
     'Tap Back if you want to change an answer.',
-    'At the end you see your score out of 100 and every statement, sorted by element. Only you see your answers.'
+    'At the end you see every statement, sorted by element. Only you see your answers.'
   ];
   const cd = () => st.checkDraft || (st.checkDraft = { scores: {} });
   const avg = (scores, part) => { const v = QS.filter(q => q.p === part && scores[q.t]); return v.length ? { y: v.filter(q => isYes(scores[q.t])).length, n: v.length } : null; };
   const noList = scores => QS.filter(q => scores && scores[q.t] && !isYes(scores[q.t]));
   const yesList = scores => QS.filter(q => scores && scores[q.t] && isYes(scores[q.t]));
-  // The share of statements answered agree, out of 100.
-  const scoreOf = scores => { const y = yesList(scores).length, n = y + noList(scores).length; return n ? Math.round(y / n * 100) : null; };
   const ICON = {
     up: '<svg class="ico up" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17 9"/></svg>',
     down: '<svg class="ico down" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
   };
-  // A score out of 100, then each element: its definition, one bar segment per statement, and every statement, agreed first.
-  const resultsHtml = (sc, pv) => { const now = scoreOf(sc), was = pv ? scoreOf(pv) : null;
-    return '<div class="score"><b>' + (now == null ? '–' : now) + '</b><span>out of 100' + (was == null ? '' : ' (was ' + was + ')') + '<br>the share of statements you agreed with</span></div>' +
+  // Each element: its definition, one bar segment per statement, and every statement, agreed first.
+  const resultsHtml = sc =>
       '<div class="key"><span><i class="y"></i>Agree</span><span><i class="n"></i>Disagree</span></div>' +
       PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
         // One segment per statement, agreed first.
@@ -156,7 +150,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
           '<i class="y"></i>'.repeat(a.y) + '<i class="n"></i>'.repeat(a.n - a.y) + '</div>' +
           QS.filter(q => q.p === p && sc[q.t]).sort((x, y) => isYes(sc[y.t]) - isYes(sc[x.t]))
             .map(q => '<div class="pick">' + (isYes(sc[q.t]) ? ICON.up : ICON.down) + '<span><span class="sr">' + (isYes(sc[q.t]) ? 'Agree: ' : 'Disagree: ') + '</span>' + esc(q.t) + '</span></div>').join('') +
-          '</div>'; }).join(''); };
+          '</div>'; }).join('');
   let ci = 0, cSaved = null, moving = false;
 
   function copyText(text, statusEl, okMsg) {
@@ -184,11 +178,10 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
         st.checks.unshift(nr); st.checkDraft = null; cSaved = nr.id; save();
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
-      const prev = st.checks.find(c => c.id !== cSaved);
       box.innerHTML = '<span class="eyebrow">Your results</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
-        resultsHtml(rec.scores, prev && prev.scores) +
+        resultsHtml(rec.scores) +
         (cSaved ? '<p class="help">Saved on this device.</p>' : '') +
-        '<div class="nav"><button id="ccopy" type="button">Copy my scores</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>';
+        '<div class="nav"><button id="ccopy" type="button">Copy my answers</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>';
     }
     $('cback').hidden = ci === 0 || !!cSaved;
     // On a statement, Next shows only once it has an answer (after going Back), so nobody has to tap the same answer again.
@@ -197,7 +190,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     if (focus) { const h = box.querySelector('h1'); if (h) h.focus(); window.scrollTo(0, 0); }
   }
   function checkText(scores) {
-    return ['My FAST Forward check-up · ' + fmt(Date.now()), '', 'Score: ' + scoreOf(scores) + ' out of 100']
+    return ['My FAST Forward check-up · ' + fmt(Date.now())]
       .concat(...PARTS.map(p => { const a = avg(scores, p); if (!a) return [];
         return ['', p + ': ' + a.y + ' of ' + a.n + ' agreed'].concat(QS.filter(q => q.p === p && scores[q.t]).sort((x, y) => isYes(scores[y.t]) - isYes(scores[x.t]))
           .map(q => (isYes(scores[q.t]) ? '✓ ' : '✗ ') + q.t)); })).join('\n');
