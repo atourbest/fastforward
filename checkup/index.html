@@ -11,13 +11,13 @@
 :root {
   color-scheme: light;
   --bg: #F6F4F5; --surface: #FFFFFF; --fg: #1C1A1D; --muted: #5E5860; --line: #DCD6D9;
-  --accent: #E31E54; --on-accent: #FFFFFF; --accent-ink: #C4123F; --tint: #FDEDF1;
+  --accent: #E31E54; --on-accent: #FFFFFF; --accent-ink: #C4123F; --tint: #FDEDF1; --good: #1E8E4E;
   --display: 'Poppins', 'Inter', system-ui, sans-serif;
   --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg: #141214; --surface: #1F1B1E; --fg: #F2EEF0; --muted: #B3AAB0; --line: #3A3237;
-  --accent: #E31E54; --on-accent: #FFFFFF; --accent-ink: #FF6B8E; --tint: #3A1A24; color-scheme: dark } }
+  --accent: #E31E54; --on-accent: #FFFFFF; --accent-ink: #FF6B8E; --tint: #3A1A24; --good: #22A35A; color-scheme: dark } }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.5;
@@ -56,6 +56,8 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .how { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: how; }
 .how li { display: flex; gap: 12px; align-items: flex-start; counter-increment: how; }
 .how li::before { content: counter(how); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.res .pick:first-of-type { margin-top: 6px; }
 .def { font-size: 14px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
 .res + .res { margin-top: 6px; }
 .segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
@@ -68,8 +70,8 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .pick { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .ico { width: 24px; height: 24px; margin-top: 1px; }
 .ico path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.ico.up circle { fill: var(--accent); } .ico.up path { stroke: var(--on-accent); }
-.ico.down circle { fill: none; stroke: var(--muted); stroke-width: 2; } .ico.down path { stroke: var(--muted); }
+.ico.up circle { fill: var(--good); } .ico.up path { stroke: #FFFFFF; }
+.ico.down circle { fill: var(--accent); } .ico.down path { stroke: #FFFFFF; }
 .status { font-size: 14px; color: var(--accent-ink); min-height: 21px; }
 .foot { font-size: 13px; color: var(--muted); text-align: center; }
 </style></head><body>
@@ -80,7 +82,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Prototype with first-draft statements. Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.4)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.5)</p>
 </div>
 
 <script>
@@ -111,7 +113,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     ['The FAST ask', 'I ask someone for feedback at least once a week.'],
     ['The FAST ask', 'When I ask for feedback, I ask for one piece of forward-focused advice.'],
     ['The FAST ask', 'When someone gives me advice, I say thank you and avoid defending myself.'],
-    ['FAST360', 'In the last three months, I have asked at least 1 person above me, 1 peer and 1 person below me for advice.'],
+    ['FAST360', 'I have asked at least 1 person above me, 1 peer and 1 person below me for advice.'],
     ['FAST360', 'After I ask for feedback, I always commit to one new behaviour from the advice I received.'],
     ['FAST360', 'I follow up with the people who gave me advice to ask what change they have noticed.'],
     ['ETC1', 'I set up my environment so I can\'t forget the new habit I\'m building.'],
@@ -130,15 +132,10 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   const DEF = Object.fromEntries(TERMS);
   const HOW = [
     'Read each statement and tap Agree or Disagree. The next one appears by itself.',
-    'Think about the last three months. Answer for what you actually do, not what you mean to do.',
+    'Answer for what you actually do, not what you mean to do.',
     'Tap Back if you want to change an answer.',
-    'At the end you get a score out of 100 and your top strengths and gaps. Only you see your answers.'
+    'At the end you see your score out of 100 and every statement, sorted by element. Only you see your answers.'
   ];
-  // Which statements matter most, highest first (first draft). The top three gaps are the highest ranked statements
-  // answered disagree, and the top three strengths the highest ranked answered agree.
-  const RANK = [0, 2, 1, 4, 8, 7, 10, 3, 5, 6, 9, 11].map(i => QS[i].t);
-  const ranked = list => list.slice().sort((a, b) => RANK.indexOf(a.t) - RANK.indexOf(b.t));
-  const TOP = 3;
   const cd = () => st.checkDraft || (st.checkDraft = { scores: {} });
   const avg = (scores, part) => { const v = QS.filter(q => q.p === part && scores[q.t]); return v.length ? { y: v.filter(q => isYes(scores[q.t])).length, n: v.length } : null; };
   const noList = scores => QS.filter(q => scores && scores[q.t] && !isYes(scores[q.t]));
@@ -147,20 +144,19 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   const scoreOf = scores => { const y = yesList(scores).length, n = y + noList(scores).length; return n ? Math.round(y / n * 100) : null; };
   const ICON = {
     up: '<svg class="ico up" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17 9"/></svg>',
-    down: '<svg class="ico down" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
+    down: '<svg class="ico down" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
   };
-  const picks = (title, word, list, icon) => list.length ? '<h2>' + title + '</h2>' +
-    (list.length > TOP ? '<span class="help">' + TOP + ' of your ' + list.length + ' ' + word + ', the ones that matter most.</span>' : '') +
-    ranked(list).slice(0, TOP).map(q => '<div class="pick">' + ICON[icon] + '<span>' + esc(q.t) + '</span></div>').join('') : '';
-  // A score out of 100, one bar per element with a dot for each statement, then strengths and gaps.
+  // A score out of 100, then each element: its definition, one bar segment per statement, and every statement, agreed first.
   const resultsHtml = (sc, pv) => { const now = scoreOf(sc), was = pv ? scoreOf(pv) : null;
     return '<div class="score"><b>' + (now == null ? '–' : now) + '</b><span>out of 100' + (was == null ? '' : ' (was ' + was + ')') + '<br>the share of statements you agreed with</span></div>' +
       '<div class="key"><span><i class="y"></i>Agree</span><span><i class="n"></i>Disagree</span></div>' +
       PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
         // One segment per statement, agreed first.
         return '<div class="res"><b>' + PART_ICON[p] + esc(p) + '</b><span class="def">' + esc(DEF[p]) + '</span><div class="segs" role="img" aria-label="' + a.y + ' agree, ' + (a.n - a.y) + ' disagree">' +
-          '<i class="y"></i>'.repeat(a.y) + '<i class="n"></i>'.repeat(a.n - a.y) + '</div></div>'; }).join('') +
-      picks('Strengths', 'strengths', yesList(sc), 'up') + picks('Gaps', 'gaps', noList(sc), 'down'); };
+          '<i class="y"></i>'.repeat(a.y) + '<i class="n"></i>'.repeat(a.n - a.y) + '</div>' +
+          QS.filter(q => q.p === p && sc[q.t]).sort((x, y) => isYes(sc[y.t]) - isYes(sc[x.t]))
+            .map(q => '<div class="pick">' + (isYes(sc[q.t]) ? ICON.up : ICON.down) + '<span><span class="sr">' + (isYes(sc[q.t]) ? 'Agree: ' : 'Disagree: ') + '</span>' + esc(q.t) + '</span></div>').join('') +
+          '</div>'; }).join(''); };
   let ci = 0, cSaved = null, moving = false;
 
   function copyText(text, statusEl, okMsg) {
@@ -189,7 +185,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       const prev = st.checks.find(c => c.id !== cSaved);
-      box.innerHTML = '<span class="eyebrow">Your results</span><h1 tabindex="-1">Here\'s where you are this quarter.</h1>' +
+      box.innerHTML = '<span class="eyebrow">Your results</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
         resultsHtml(rec.scores, prev && prev.scores) +
         (cSaved ? '<p class="help">Saved on this device.</p>' : '') +
         '<div class="nav"><button id="ccopy" type="button">Copy my scores</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>';
@@ -201,10 +197,10 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     if (focus) { const h = box.querySelector('h1'); if (h) h.focus(); window.scrollTo(0, 0); }
   }
   function checkText(scores) {
-    const gaps = ranked(noList(scores)).slice(0, TOP);
     return ['My FAST Forward check-up · ' + fmt(Date.now()), '', 'Score: ' + scoreOf(scores) + ' out of 100']
-      .concat(PARTS.map(p => { const a = avg(scores, p); return a ? p + ': ' + a.y + ' agree, ' + (a.n - a.y) + ' disagree' : null; }).filter(Boolean),
-        gaps.length ? ['', 'My biggest gaps:'].concat(gaps.map(q => '• ' + q.t)) : []).join('\n');
+      .concat(...PARTS.map(p => { const a = avg(scores, p); if (!a) return [];
+        return ['', p + ': ' + a.y + ' of ' + a.n + ' agreed'].concat(QS.filter(q => q.p === p && scores[q.t]).sort((x, y) => isYes(scores[y.t]) - isYes(scores[x.t]))
+          .map(q => (isYes(scores[q.t]) ? '✓ ' : '✗ ') + q.t)); })).join('\n');
   }
   $('cnext').addEventListener('click', () => { if (moving) return; if (ci === 0) { st.checkDraft = null; save(); } ci++; renderCheck(true); });
   $('cback').addEventListener('click', () => { if (ci > 0) { ci--; renderCheck(true); } });
