@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FAST Forward check-up</title>
+<meta name="theme-color" content="#E31E54">
+<meta name="robots" content="noindex">
+<meta name="description" content="A personal FAST Forward check-up: twelve agree-or-disagree I-statements, one per screen, on the FAST ask, FAST360, ETC1 and Did I do my best today? Answers stay on this device.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap">
+<style>
+/* Prototype. Built from the Peers notebook check-up (atourbest/accountability), with #E31E54 as the highlight colour. */
+:root {
+  color-scheme: light;
+  --bg: #F6F4F5; --surface: #FFFFFF; --fg: #1C1A1D; --muted: #5E5860; --line: #DCD6D9;
+  --accent: #E31E54; --on-accent: #FFFFFF; --accent-ink: #C4123F; --tint: #FDEDF1;
+  --display: 'Poppins', 'Inter', system-ui, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #141214; --surface: #1F1B1E; --fg: #F2EEF0; --muted: #B3AAB0; --line: #3A3237;
+  --accent: #E31E54; --on-accent: #FFFFFF; --accent-ink: #FF6B8E; --tint: #3A1A24; color-scheme: dark } }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.5;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-x: clip; }
+.app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 20px; }
+.brand em { font-style: normal; color: var(--accent-ink); }
+.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; border-radius: 1px; background: var(--line); overflow: hidden; }
+.bar > div { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+@media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.2; text-wrap: balance; }
+h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.25; }
+h1:focus, h2:focus { outline: none; }
+p { margin: 0; }
+.help { color: var(--muted); font-size: 15px; }
+.nav { display: flex; gap: 12px; flex-wrap: wrap; }
+button { font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+button.primary { flex: 1 1 0; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.card { background: var(--tint); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.card b { font-size: 14px; color: var(--fg); display: flex; align-items: center; gap: 8px; }
+.opts { display: flex; flex-direction: column; gap: 16px; }
+.opts button { text-align: start; min-height: 68px; padding: 12px 18px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.opts button[aria-pressed="true"], .opts button:active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.part { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+.res { display: flex; flex-direction: column; gap: 6px; }
+.res > b { display: flex; align-items: center; gap: 8px; }
+.pico { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pico text { fill: var(--accent-ink); stroke: none; font: 700 9px var(--display); }
+.score { display: flex; align-items: center; gap: 16px; }
+.score b { font-family: var(--display); font-size: 64px; line-height: 1; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.score span { color: var(--muted); font-size: 15px; }
+.stack { display: flex; gap: 2px; height: 24px; border-radius: 2px; overflow: hidden; }
+.stack i { display: flex; align-items: center; gap: 4px; padding-left: 6px; }
+.stack b { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.stack .y { background: var(--accent); color: var(--on-accent); }
+.stack .n { background: var(--muted); color: var(--surface); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
+.key span { display: flex; align-items: center; gap: 6px; }
+.key i { width: 14px; height: 14px; border-radius: 2px; flex: none; display: block; }
+.key .y { background: var(--accent); } .key .n { background: var(--muted); }
+.pick { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ico { width: 24px; height: 24px; margin-top: 1px; }
+.ico path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ico.up circle { fill: var(--accent); } .ico.up path { stroke: var(--on-accent); }
+.ico.down circle { fill: none; stroke: var(--muted); stroke-width: 2; } .ico.down path { stroke: var(--muted); }
+.status { font-size: 14px; color: var(--accent-ink); min-height: 21px; }
+.foot { font-size: 13px; color: var(--muted); text-align: center; }
+</style></head><body>
+
+<div class="app">
+  <div class="top-row"><span class="brand">FAST <em>Forward</em></span><span class="count" id="count"></span></div>
+  <div class="bar" aria-hidden="true"><div id="cbar"></div></div>
+  <section class="step" id="cbox"></section>
+  <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
+  <p class="foot">Prototype with first-draft statements. Your answers stay on this device.</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.1)</p>
+</div>
+
+<script>
+{
+  const KEY = 'ff-checkup-v1';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+  let st = { checks: [], checkDraft: null };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) st = Object.assign(st, s); } catch (e) {}
+  if (!Array.isArray(st.checks)) st.checks = [];
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+  // The four elements of FAST Forward.
+  const PARTS = ['The FAST ask', 'FAST360', 'ETC1', 'Did I do my best today?'];
+  const svgI = d => '<svg class="pico" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  const PART_ICON = {
+    'The FAST ask': svgI('<path d="M4 20.5V8.5a4.5 4.5 0 0 1 4.5-4.5h7a4.5 4.5 0 0 1 4.5 4.5v5a4.5 4.5 0 0 1-4.5 4.5H8z"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4"/><circle cx="12" cy="14.6" r=".4"/>'),
+    'FAST360': svgI('<circle cx="12" cy="4.5" r="2"/><circle cx="4.5" cy="17.5" r="2"/><circle cx="19.5" cy="17.5" r="2"/><path d="M9.5 6.2A8 8 0 0 0 4.6 13.5M19.4 13.5a8 8 0 0 0-4.9-7.3M7.5 20.3a8 8 0 0 0 9 0"/>'),
+    'ETC1': svgI('<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M7.5 9l1.5 1.5L12 7.5M7.5 15l1.5 1.5 3-3M14.5 9h2.5M14.5 15h2.5"/>'),
+    'Did I do my best today?': svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>')
+  };
+  const SCALE = [['yes', 'Agree'], ['no', 'Disagree']];
+  const isYes = v => v === 'yes';
+  // First-draft statements, three for each element.
+  const QS = [
+    ['The FAST ask', 'I ask someone for feedback at least once a week, without waiting for it to be offered.'],
+    ['The FAST ask', 'When I ask for feedback, I ask one specific question about what I could do next.'],
+    ['The FAST ask', 'When someone gives me advice, I always say thank you and never defend myself.'],
+    ['FAST360', 'In the last three months, I have asked at least three people above, around and below me for advice.'],
+    ['FAST360', 'After a FAST360, I always commit to one new behaviour from the advice I received.'],
+    ['FAST360', 'I follow up with the people who gave me advice to ask what change they have noticed.'],
+    ['ETC1', 'I set up my surroundings so I can\'t forget the new habit I\'m building.'],
+    ['ETC1', 'I track my new habit every week: whether I did it, what I did, and whether I\'ll do it next week.'],
+    ['ETC1', 'I work on one new habit at a time until it sticks.'],
+    ['Did I do my best today?', 'I start each day knowing the one thing I want to focus on.'],
+    ['Did I do my best today?', 'At the end of each day, I honestly ask myself whether I did my best, not whether I succeeded.'],
+    ['Did I do my best today?', 'I end each day by setting my intention to do my best tomorrow.']
+  ].map(([p, t]) => ({ p, t }));
+  const TERMS = [
+    ['The FAST ask', 'Frequently Asking for Simple and Tactical, Forward-focused advice.'],
+    ['FAST360', 'Asking at least three people above, around and below you for advice, then following up a couple of months later.'],
+    ['ETC1', 'Environment is everything, Track it all, Consistency beats intensity, 1 thing at a time. How you make a new habit stick.'],
+    ['Did I do my best today?', 'A daily reflection on your focus, your effort, what you did, and your intention for tomorrow.']
+  ];
+  // Which statements matter most, highest first (first draft). The top three gaps are the highest ranked statements
+  // answered disagree, and the top three strengths the highest ranked answered agree.
+  const RANK = [0, 2, 1, 4, 8, 7, 10, 3, 5, 6, 9, 11].map(i => QS[i].t);
+  const ranked = list => list.slice().sort((a, b) => RANK.indexOf(a.t) - RANK.indexOf(b.t));
+  const TOP = 3;
+  const cd = () => st.checkDraft || (st.checkDraft = { scores: {} });
+  const avg = (scores, part) => { const v = QS.filter(q => q.p === part && scores[q.t]); return v.length ? { y: v.filter(q => isYes(scores[q.t])).length, n: v.length } : null; };
+  const noList = scores => QS.filter(q => scores && scores[q.t] && !isYes(scores[q.t]));
+  const yesList = scores => QS.filter(q => scores && scores[q.t] && isYes(scores[q.t]));
+  // The share of statements answered agree, out of 100.
+  const scoreOf = scores => { const y = yesList(scores).length, n = y + noList(scores).length; return n ? Math.round(y / n * 100) : null; };
+  const ICON = {
+    up: '<svg class="ico up" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17 9"/></svg>',
+    down: '<svg class="ico down" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
+  };
+  const picks = (title, word, list, icon) => list.length ? '<h2>' + title + '</h2>' +
+    (list.length > TOP ? '<span class="help">' + TOP + ' of your ' + list.length + ' ' + word + ', the ones that matter most.</span>' : '') +
+    ranked(list).slice(0, TOP).map(q => '<div class="pick">' + ICON[icon] + '<span>' + esc(q.t) + '</span></div>').join('') : '';
+  // A score out of 100, one bar per element with a dot for each statement, then strengths and gaps.
+  const resultsHtml = (sc, pv) => { const now = scoreOf(sc), was = pv ? scoreOf(pv) : null;
+    return '<div class="score"><b>' + (now == null ? '–' : now) + '</b><span>out of 100' + (was == null ? '' : ' (was ' + was + ')') + '<br>the share of statements you agreed with</span></div>' +
+      '<div class="key"><span><i class="y"></i>Agree</span><span><i class="n"></i>Disagree</span></div>' +
+      PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
+        return '<div class="res"><b>' + PART_ICON[p] + esc(p) + '</b><div class="stack" role="img" aria-label="' + a.y + ' agree, ' + (a.n - a.y) + ' disagree">' +
+          (a.y ? '<i class="y" style="width:' + (a.y / a.n * 100) + '%">' + '<b></b>'.repeat(a.y) + '</i>' : '') +
+          (a.n - a.y ? '<i class="n" style="width:' + ((a.n - a.y) / a.n * 100) + '%">' + '<b></b>'.repeat(a.n - a.y) + '</i>' : '') + '</div></div>'; }).join('') +
+      picks('Strengths', 'strengths', yesList(sc), 'up') + picks('Gaps', 'gaps', noList(sc), 'down'); };
+  let ci = 0, cSaved = null, moving = false;
+
+  function copyText(text, statusEl, okMsg) {
+    const fallback = () => { statusEl.textContent = 'Copying is blocked here. Try again from the page in your browser.'; };
+    try { navigator.clipboard.writeText(text).then(() => { statusEl.textContent = okMsg; }, fallback); } catch (e) { fallback(); }
+  }
+
+  function renderCheck(focus) {
+    const N = QS.length, box = $('cbox'), last = st.checks[0];
+    if (ci > N + 1) ci = N + 1;
+    $('cbar').style.width = (ci / (N + 1) * 100) + '%';
+    $('count').textContent = ci === 0 || ci > N ? '' : 'Statement ' + ci + ' of ' + N;
+    if (ci === 0) {
+      box.innerHTML = '<span class="eyebrow">Personal check-up</span><h1 tabindex="-1">How am I living FAST Forward?</h1>' +
+        '<p class="help">' + N + ' statements, one at a time, about you. Agree or disagree, thinking of the last three months. Only you see your answers.</p>' +
+        TERMS.map(([w, d]) => '<div class="card"><b>' + PART_ICON[w] + esc(w) + '</b><span>' + esc(d) + '</span></div>').join('') +
+        (last ? '<div class="card"><b>Last check-up</b><span>' + esc(fmt(last.date)) + '</span></div>' : '');
+    } else if (ci <= N) {
+      const q = QS[ci - 1], cur = cd().scores[q.t];
+      box.innerHTML = '<span class="part">' + PART_ICON[q.p] + esc(q.p) + '</span><h1 tabindex="-1">' + esc(q.t) + '</h1>' +
+        '<div class="opts" role="group" aria-label="Your answer">' + SCALE.map(([v, s]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (cur === v) + '">' + s + '</button>').join('') + '</div>';
+    } else {
+      if (!cSaved && Object.keys(cd().scores).length) {
+        const nr = { id: 'c' + Date.now().toString(36), date: Date.now(), scores: Object.assign({}, cd().scores) };
+        st.checks.unshift(nr); st.checkDraft = null; cSaved = nr.id; save();
+      }
+      const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
+      const prev = st.checks.find(c => c.id !== cSaved);
+      box.innerHTML = '<span class="eyebrow">Your results</span><h1 tabindex="-1">Here\'s where you are this quarter.</h1>' +
+        resultsHtml(rec.scores, prev && prev.scores) +
+        (cSaved ? '<p class="help">Saved on this device.</p>' : '') +
+        '<div class="nav"><button id="ccopy" type="button">Copy my scores</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>';
+    }
+    $('cback').hidden = ci === 0 || !!cSaved;
+    // On a statement, Next shows only once it has an answer (after going Back), so nobody has to tap the same answer again.
+    $('cnext').hidden = ci > 0 && !(ci <= N && cd().scores[QS[ci - 1].t] != null);
+    $('cnext').textContent = ci === 0 ? 'Start' : ci === N ? 'See my results' : 'Next';
+    if (focus) { const h = box.querySelector('h1'); if (h) h.focus(); window.scrollTo(0, 0); }
+  }
+  function checkText(scores) {
+    const gaps = ranked(noList(scores)).slice(0, TOP);
+    return ['My FAST Forward check-up · ' + fmt(Date.now()), '', 'Score: ' + scoreOf(scores) + ' out of 100']
+      .concat(PARTS.map(p => { const a = avg(scores, p); return a ? p + ': ' + a.y + ' agree, ' + (a.n - a.y) + ' disagree' : null; }).filter(Boolean),
+        gaps.length ? ['', 'My biggest gaps:'].concat(gaps.map(q => '• ' + q.t)) : []).join('\n');
+  }
+  $('cnext').addEventListener('click', () => { if (moving) return; if (ci === 0) { st.checkDraft = null; save(); } ci++; renderCheck(true); });
+  $('cback').addEventListener('click', () => { if (ci > 0) { ci--; renderCheck(true); } });
+  $('cbox').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]');
+    if (b) {
+      // Show the chosen answer in the highlight colour for a moment, then move on.
+      if (moving) return;
+      moving = true;
+      const q = QS[ci - 1]; cd().scores[q.t] = b.dataset.v; save();
+      $('cbox').querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      setTimeout(() => { moving = false; ci++; renderCheck(true); }, 250);
+      return;
+    }
+    if (e.target.id === 'ccopy') { const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores }; copyText(checkText(rec.scores), $('cstatus'), 'Copied. Paste it into a message to your accountability buddy.'); }
+    if (e.target.id === 'cagain') { cSaved = null; ci = 0; renderCheck(true); }
+  });
+  renderCheck(false);
+}
+</script>
+</body></html>
