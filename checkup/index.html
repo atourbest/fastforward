@@ -46,7 +46,6 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .opts { display: flex; flex-direction: column; gap: 16px; }
 .opts button { text-align: start; min-height: 68px; padding: 12px 18px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .opts button[aria-pressed="true"], .opts button:active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.part { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
 .res { display: flex; flex-direction: column; gap: 6px; }
 .res > b { display: flex; align-items: center; gap: 8px; }
 .pico { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -54,15 +53,13 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .score { display: flex; align-items: center; gap: 16px; }
 .score b { font-family: var(--display); font-size: 64px; line-height: 1; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .score span { color: var(--muted); font-size: 15px; }
-.stack { display: flex; gap: 2px; height: 24px; border-radius: 2px; overflow: hidden; }
-.stack i { display: flex; align-items: center; gap: 4px; padding-left: 6px; }
-.stack b { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
-.stack .y { background: var(--accent); color: var(--on-accent); }
-.stack .n { background: var(--muted); color: var(--surface); }
+.segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.segs i { height: 14px; border-radius: 2px; }
+.segs .y { background: var(--accent); } .segs .n { background: var(--line); }
 .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
 .key span { display: flex; align-items: center; gap: 6px; }
 .key i { width: 14px; height: 14px; border-radius: 2px; flex: none; display: block; }
-.key .y { background: var(--accent); } .key .n { background: var(--muted); }
+.key .y { background: var(--accent); } .key .n { background: var(--line); }
 .pick { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .ico { width: 24px; height: 24px; margin-top: 1px; }
 .ico path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -78,7 +75,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Prototype with first-draft statements. Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.2)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.3)</p>
 </div>
 
 <script>
@@ -148,9 +145,9 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     return '<div class="score"><b>' + (now == null ? '–' : now) + '</b><span>out of 100' + (was == null ? '' : ' (was ' + was + ')') + '<br>the share of statements you agreed with</span></div>' +
       '<div class="key"><span><i class="y"></i>Agree</span><span><i class="n"></i>Disagree</span></div>' +
       PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
-        return '<div class="res"><b>' + PART_ICON[p] + esc(p) + '</b><div class="stack" role="img" aria-label="' + a.y + ' agree, ' + (a.n - a.y) + ' disagree">' +
-          (a.y ? '<i class="y" style="width:' + (a.y / a.n * 100) + '%">' + '<b></b>'.repeat(a.y) + '</i>' : '') +
-          (a.n - a.y ? '<i class="n" style="width:' + ((a.n - a.y) / a.n * 100) + '%">' + '<b></b>'.repeat(a.n - a.y) + '</i>' : '') + '</div></div>'; }).join('') +
+        // One segment per statement, agreed first.
+        return '<div class="res"><b>' + PART_ICON[p] + esc(p) + '</b><div class="segs" role="img" aria-label="' + a.y + ' agree, ' + (a.n - a.y) + ' disagree">' +
+          '<i class="y"></i>'.repeat(a.y) + '<i class="n"></i>'.repeat(a.n - a.y) + '</div></div>'; }).join('') +
       picks('Strengths', 'strengths', yesList(sc), 'up') + picks('Gaps', 'gaps', noList(sc), 'down'); };
   let ci = 0, cSaved = null, moving = false;
 
@@ -171,7 +168,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
         (last ? '<div class="card"><b>Last check-up</b><span>' + esc(fmt(last.date)) + '</span></div>' : '');
     } else if (ci <= N) {
       const q = QS[ci - 1], cur = cd().scores[q.t];
-      box.innerHTML = '<span class="part">' + PART_ICON[q.p] + esc(q.p) + '</span><h1 tabindex="-1">' + esc(q.t) + '</h1>' +
+      box.innerHTML = '<h1 tabindex="-1">' + esc(q.t) + '</h1>' +
         '<div class="opts" role="group" aria-label="Your answer">' + SCALE.map(([v, s]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (cur === v) + '">' + s + '</button>').join('') + '</div>';
     } else {
       if (!cSaved && Object.keys(cd().scores).length) {
