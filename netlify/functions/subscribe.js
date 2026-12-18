@@ -1,14 +1,15 @@
-// Adds a sign-up to a SendFox list. Used by the mini course page (/) and the free book pages (/free-book, /who-am-i-really).
+// Adds a sign-up to a SendFox list. Used by the mini course page (/) and the free book pages (/free-book, /who-am-i-really) and the check-up (/checkup).
 // Needs the SENDFOX_API_KEY environment variable on Netlify.
 
 // Only these lists can be signed up to from this site.
 // Free book lists have a required consent box; the server checks it too.
-const CONSENT_LISTS = [686129, 686440];
+const CONSENT_LISTS = [686129, 686440, 694896];
 
 const ALLOWED_LISTS = [
   618152, // getfastforward (5-day mini course)
   686129, // FAST Forward free book
   686440, // Who Am I Really free book
+  694896, // FAST Forward check-up (/checkup)
 ];
 
 exports.handler = async (event) => {
