@@ -71,6 +71,12 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .ico.down circle { fill: var(--accent); } .ico.down path { stroke: #FFFFFF; }
 .status { font-size: 14px; color: var(--accent-ink); min-height: 21px; }
 .foot { font-size: 13px; color: var(--muted); text-align: center; }
+.book { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px; border-radius: 6px; background: var(--tint); color: var(--fg); text-decoration: none; }
+.book img { width: 80px; height: auto; border-radius: 3px; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); display: block; }
+.book > span { display: flex; flex-direction: column; gap: 4px; }
+.book b { font-family: var(--display); font-size: 18px; line-height: 1.25; }
+.book span span { font-size: 15px; color: var(--muted); }
+.book i { font-style: normal; align-self: flex-start; margin-top: 6px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 4px; }
 /* One-time sign-up: a sheet over the blurred check-up (same design as the Peers notebook gate). */
 .gate { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(20, 18, 20, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .gate-sheet { background: #1F1B1E; color: #F2EEF0; border-radius: 22px 22px 0 0; padding: 14px 24px calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; max-width: 520px; width: 100%; margin: 0 auto; }
@@ -94,8 +100,8 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <div class="bar" aria-hidden="true"><div id="cbar"></div></div>
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
-  <p class="foot">Prototype with first-draft statements. Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.7)</p>
+  <p class="foot">Your answers stay on this device.</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v0.8)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -215,7 +221,10 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
       box.innerHTML = '<span class="eyebrow">Your results</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
         resultsHtml(rec.scores) +
         (cSaved ? '<p class="help">Saved on this device.</p>' : '') +
-        '<div class="nav"><button id="ccopy" type="button">Copy my answers</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>';
+        '<div class="nav"><button id="ccopy" type="button">Copy my answers</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>' +
+        '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
+        '<img src="/images/cover-front.webp" alt="FAST Forward book cover" width="80" height="128">' +
+        '<span><b>Go deeper with the book</b><span>FAST Forward, the leadership fable behind the check-up.</span><i>Get it on Amazon</i></span></a>';
     }
     $('cback').hidden = ci === 0 || !!cSaved;
     // On a statement, Next shows only once it has an answer (after going Back), so nobody has to tap the same answer again.
