@@ -74,7 +74,11 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .sum strong { font-family: var(--display); font-size: 28px; line-height: 1; color: var(--accent-ink); }
 .sum strong i { font-style: normal; font-size: 14px; font-weight: 500; color: var(--muted); }
 .sent { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; border: 1px solid var(--line); margin: 6px 0 10px; }
-.sent b { font-family: var(--display); font-size: 18px; }
+.sent h1 { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 0; outline: none; }
+.sent { margin-top: 0 !important; }
+.sum-eyebrow { display: block; margin-top: 14px; }
+.sum .tag { font-style: normal; font-weight: 600; color: var(--fg); }
+.foot a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .sent span { font-size: 15px; line-height: 1.45; }
 .sent .fine2 { font-size: 13px; color: var(--muted); }
 a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; padding: 0 18px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; }
@@ -126,7 +130,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   <div class="bar" aria-hidden="true"><div id="cbar"></div></div>
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
-  <p class="foot">Your report link is sent to your email.</p>
+  <p class="foot">Your report link is sent to your email.<br><a href="https://getfastforward.com">getfastforward.com</a></p>
   <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.1)</p>
 </div>
 
@@ -227,13 +231,13 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     return { scores, date: parseInt(m[2], 36) * 864e5 }; };
   const linked = fromCode(new URLSearchParams(location.search).get('r'));
   const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
-  const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>Based on the book</b><span>This check-up follows FAST Forward, the leadership fable by Jason Moore.</span></span></div>';
+  const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
   const BOOK = '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
     '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
     '<span><b>Go deeper with the book</b><span>FAST Forward, the leadership fable behind the check-up.</span><i>Get it on Amazon</i></span></a>';
   // The summary shown straight after the last statement: one score for each element.
   const summaryHtml = sc => '<div class="sums">' + PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
-    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span>' + esc(DEF[p][0]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
+    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span><em class="tag">' + esc(DEF[p][0]) + '</em> ' + esc(DEF[p][1]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
   let ci = linked ? QS.length + 1 : 0, cSaved = null, moving = false, viewing = false;
 
   function copyText(text, statusEl, okMsg) {
@@ -267,9 +271,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
           '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
       } else {
         const em = myEmail();
-        box.innerHTML = '<span class="eyebrow">Your summary' + (rec.date ? ' · ' + esc(fmt(rec.date)) : '') + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
-          '<div class="sent"><b>Your full report is on its way</b><span>We\'ve emailed it to ' + (em ? '<u>' + esc(em) + '</u>' : 'you') + '. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>' +
-          BASED + summaryHtml(rec.scores) +
+        box.innerHTML = '<div class="sent"><h1 tabindex="-1">Your full report is on its way</h1><span>We\'ve emailed it to ' + (em ? '<u>' + esc(em) + '</u>' : 'you') + '. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>' +
+          BASED + '<span class="eyebrow sum-eyebrow">Your summary' + (rec.date ? ' · ' + esc(fmt(rec.date)) : '') + '</span>' + summaryHtml(rec.scores) +
           '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK;
       }
     }
