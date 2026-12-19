@@ -95,6 +95,10 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 .based b { font-family: var(--display); font-size: 15px; }
 .based span span { font-size: 14px; color: var(--muted); line-height: 1.35; }
 .res + .res { margin-top: 14px; }
+/* Full report: every other element sits on a light tint so the four blocks are easy to tell apart. */
+.report { display: flex; flex-direction: column; gap: 6px; }
+.report .res { padding: 16px 14px; border-radius: 6px; margin: 0 -14px; }
+.report .res:nth-child(odd) { background: var(--tint); }
 .pick strong { display: block; font-weight: 600; }
 .pick .why { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .pick { padding-bottom: 6px; }
@@ -131,6 +135,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 .gate li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
 .gate li svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #FF6B8E; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .gate input[type=email] { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 8px; border: 1.5px solid #4A4046; background: #141214; color: #F2EEF0; font: inherit; }
+.gate-foot { margin: 6px 0 0; text-align: center; font-size: 12px; line-height: 1.45; color: #8C8288; }
+.gate-foot b { color: #F2EEF0; font-family: var(--display); font-size: 13px; }
 .gate-note { margin: 2px 0; font-size: 15px; line-height: 1.4; }
 .gate-note b { font-weight: 700; }
 .gate-err { margin: -6px 0 0; font-size: 14px; line-height: 1.35; color: #FF6B8E; font-weight: 600; }
@@ -180,6 +186,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     <button type="submit" class="go" id="gateGo">Start my check-up</button>
     <p class="gate-msg" id="gateMsg" role="status"></p>
     <p class="fine">We save your answers with your email so we can send your report and your link keeps working.</p>
+    <p class="gate-foot"><b>FAST Forward</b><br>The simplest feedback method on the planet.<br>© 2026 Jason Moore. All rights reserved.</p>
   </form>
 </div>
 
@@ -223,10 +230,10 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   ].map(([p, t, y, n]) => ({ p, t, y, n }));
   // Each element: a short tag line, then a one-sentence tie back to the book.
   const TERMS = [
-    ['The FAST ask', ['The heart of FAST Forward.', 'In the book, Alex Parker learns from Dr. Chen to ask frequently for simple, tactical, forward-focused advice, and it changes how he leads.']],
-    ['FAST360', ['The all-round view.', 'In the book, Dr. Chen advises Alex to get more perspectives by asking one person above him, one peer and one person below him, and then following up.']],
-    ['ETC1', ['How to make feedback stick.', 'In the book, when Alex realises he isn\'t acting on the advice he\'s receiving, he uses ETC1 to make the habit stick.']],
-    ['Did I do my best today?', ['The daily check-in.', 'In the book, Dr. Chen advises Alex to ask himself a few simple questions every evening.']]
+    ['The FAST ask', ['The heart of FAST Forward.', 'In the book, Alex Parker learns from Dr. Chen to ask frequently for simple, tactical, forward-focused advice, and it changes how he leads.', 'The heart of FAST Forward: ask often for simple, forward-focused advice.']],
+    ['FAST360', ['The all-round view.', 'In the book, Dr. Chen advises Alex to get more perspectives by asking one person above him, one peer and one person below him, and then following up.', 'The all-round view: get feedback from every perspective.']],
+    ['ETC1', ['How to make feedback stick.', 'In the book, when Alex realises he isn\'t acting on the advice he\'s receiving, he uses ETC1 to make the habit stick.', 'How to make feedback stick: turn advice into a habit.']],
+    ['Did I do my best today?', ['The daily check-in.', 'In the book, Dr. Chen advises Alex to ask himself a few simple questions every evening.', 'The daily check-in: a few simple questions every evening.']]
   ];
   const DEF = Object.fromEntries(TERMS);
   const HOW = [
@@ -262,7 +269,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     return { scores, date: parseInt(m[2], 36) * 864e5 }; };
   const linked = fromCode(new URLSearchParams(location.search).get('r'));
   const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
-  const NOTE = '<div class="note"><p>Thanks for taking my FAST Forward check-up. Like me, you\u2019ll be tempted to go straight to your crosses and feel bad about them. Instead, just pick one statement you\'d like to answer differently a month from now\u2026 and do that!</p><p class="sig">Jason</p></div>';
+  const NOTE = '<div class="note"><p>Thanks for taking my FAST Forward check-up. Like me, you\u2019ll be tempted to go straight to your crosses and feel bad about them. Instead, just pick one statement you\'d like to answer differently a month from now\u2026 and do that!</p>' +
+    '<p>That\'s why FAST Forward is the simplest feedback method on the planet. You don\'t have to do a million things. You just have to do one.</p><p class="sig">Jason</p></div>';
   const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
  const BOOK = '<div class="bookwrap"><a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
     '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
@@ -272,7 +280,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     '<blockquote>\u201CThis book is perfect for managers who want to build trust and create a healthier team culture.\u201D<cite>Stefani Okamoto</cite></blockquote></div></div>';
   // The summary shown straight after the last statement: one score for each element.
   const summaryHtml = sc => '<div class="sums">' + PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
-    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span><em class="tag">' + esc(DEF[p][0]) + '</em> ' + esc(DEF[p][1]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
+    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span>' + esc(DEF[p][2]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
   let ci = linked ? QS.length + 1 : 0, cSaved = null, moving = false, viewing = false;
 
   function copyText(text, statusEl, okMsg) {
@@ -300,7 +308,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     $('cbar').style.width = (ci / (N + 1) * 100) + '%';
     $('count').textContent = ci === 0 || ci > N ? '' : ci + ' of ' + N;
     if (ci === 0) {
-      box.innerHTML = '<span class="eyebrow">Personal check-up</span><h1 tabindex="-1">How am I living FAST Forward?</h1>' +
+      box.innerHTML = '<span class="eyebrow">FAST Forward check-up</span><h1 tabindex="-1">How am I getting and using feedback?</h1>' +
         '<p class="help">' + N + ' statements about you. It takes about 3 minutes.</p>' +
         '<ol class="how">' + HOW.map(h => '<li><span>' + esc(h) + '</span></li>').join('') + '</ol>';
     } else if (ci <= N) {
@@ -314,8 +322,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       if (linked) {
-        box.innerHTML = NOTE + BASED + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
-          resultsHtml(linked.scores) +
+        box.innerHTML = NOTE + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
+          '<div class="report">' + resultsHtml(linked.scores) + '</div>' +
           '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
       } else {
         const prev = rec.id ? st.checks[st.checks.findIndex(c => c.id === rec.id) + 1] : null;
