@@ -132,7 +132,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Your report link is sent to your email.<br><a href="https://getfastforward.com">getfastforward.com</a></p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.1)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.2)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -246,6 +246,21 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     try { navigator.clipboard.writeText(text).then(() => { statusEl.textContent = okMsg; }, fallback); } catch (e) { fallback(); }
   }
 
+  // Sends the email address and this check-up's report code to SendFox when they finish.
+  // The first one from this device triggers the report email; later ones show the report link on the page.
+  const SENT = 'ff-checkup-report-sent';
+  function sendReport(rec) {
+    const em = myEmail(); let first = false;
+    try { first = !localStorage.getItem(SENT); } catch (e) {}
+    if (!em || location.protocol !== 'https:') { if (em && first && new URLSearchParams(location.search).has('gate')) rec.mail = 'sent'; return; }
+    rec.mail = first ? 'sending' : 'again'; save();
+    fetch('/.netlify/functions/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: em, listId: 694896, consent: true, report: toCode(rec) }) })
+      .then(r => r.json().catch(() => ({})).then(d => { if (!r.ok || !d.success || d.field === false) throw new Error('x'); }))
+      .then(() => { if (first) { rec.mail = 'sent'; try { localStorage.setItem(SENT, new Date().toISOString()); } catch (e) {} save(); } })
+      .catch(() => { if (first) { rec.mail = 'failed'; save(); if (cSaved === rec.id && ci > QS.length) renderCheck(false); } });
+  }
+
   function renderCheck(focus) {
     const N = QS.length, box = $('cbox'), last = st.checks[0];
     if (ci > N + 1) ci = N + 1;
@@ -263,7 +278,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     } else {
       if (!cSaved && Object.keys(cd().scores).length) {
         const nr = { id: 'c' + Date.now().toString(36), date: Date.now(), scores: Object.assign({}, cd().scores) };
-        st.checks.unshift(nr); st.checkDraft = null; cSaved = nr.id; save();
+        st.checks.unshift(nr); st.checkDraft = null; cSaved = nr.id; save(); sendReport(nr);
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       if (linked) {
@@ -271,8 +286,11 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
           resultsHtml(linked.scores) +
           '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
       } else {
-        const em = myEmail();
-        box.innerHTML = '<div class="sent"><h1 tabindex="-1">Your full report is on its way</h1><span>We\'ve emailed it to ' + (em ? '<u>' + esc(em) + '</u>' : 'you') + '. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>' +
+        const em = myEmail(), onWay = em && (rec.mail === 'sending' || rec.mail === 'sent');
+        box.innerHTML = (onWay
+          ? '<div class="sent"><h1 tabindex="-1">Your full report is on its way</h1><span>We\'ve emailed it to <u>' + esc(em) + '</u>. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>'
+          : '<div class="sent"><h1 tabindex="-1">Your full report is ready</h1><span>' + (rec.mail === 'failed' ? 'We couldn\'t email it this time, so open it here. ' : '') + 'It shows all 12 statements, with why each one matters and what to try next.</span>' +
+            (rec.scores && Object.keys(rec.scores).length ? '<a class="btn primary" href="./?r=' + toCode(rec) + '">Open my full report</a>' : '') + '</div>') +
           BASED + '<h2 class="sum-h">Your summary</h2>' + (rec.date ? '<span class="eyebrow sum-eyebrow">' + esc(fmt(rec.date)) + '</span>' : '') + summaryHtml(rec.scores) +
           '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK;
       }
@@ -313,7 +331,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   // Shown on the live https site, or anywhere with ?gate in the address for previews.
   const SIGNED = 'ff-checkup-signed-up', LIST_ID = 694896;
   const gateApplies = location.protocol === 'https:' || new URLSearchParams(location.search).has('gate');
-  if (gateApplies && !linked && !localStorage.getItem(SIGNED)) { $('gate').hidden = false; document.documentElement.style.overflow = 'hidden'; }
+  if (gateApplies && !linked && !localStorage.getItem('ff-checkup-email')) { $('gate').hidden = false; document.documentElement.style.overflow = 'hidden'; }
   $('gateForm').addEventListener('submit', async e => {
     e.preventDefault();
     const email = $('gateEmail').value.trim(), msg = $('gateMsg'), btn = $('gateGo');
@@ -321,7 +339,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     if (!$('gateAgree').checked) { msg.textContent = 'Please tick the box to agree to emails.'; return; }
     btn.disabled = true; msg.textContent = ''; btn.textContent = 'Starting\u2026';
     try {
-      // MOCK: nothing is sent here. The real build sends the email and report link to SendFox when they finish.
+      // Nothing is sent yet. The email and the report code go to SendFox when they finish (see sendReport).
       try { localStorage.setItem('ff-checkup-email', email); } catch (err) {}
       try { localStorage.setItem(SIGNED, new Date().toISOString()); } catch (err) {}
       $('gate').hidden = true; document.documentElement.style.overflow = '';
