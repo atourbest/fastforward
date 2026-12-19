@@ -118,6 +118,20 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 .gate li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
 .gate li svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #FF6B8E; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .gate input[type=email] { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 8px; border: 1.5px solid #4A4046; background: #141214; color: #F2EEF0; font: inherit; }
+.gate-note { margin: 2px 0; font-size: 15px; line-height: 1.4; }
+.gate-note b { font-weight: 700; }
+.gate-err { margin: -6px 0 0; font-size: 14px; line-height: 1.35; color: #FF6B8E; font-weight: 600; }
+.gate input[type=email].bad { border-color: #FF6B8E; }
+/* Short phones: tighten the sheet so the button stays on screen; it scrolls if it still does not fit. */
+.gate-sheet { max-height: 100dvh; overflow-y: auto; }
+@media (max-height: 720px) {
+  .gate-sheet { gap: 9px; padding-top: 10px; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .gate-grip { display: none; }
+  .gate-product { margin-top: 4px; } .gate-product img { height: 20px; } .gate-title { font-size: 24px; margin-bottom: 0; }
+  .gate ul { gap: 5px; } .gate li, .gate-note { font-size: 14px; line-height: 1.35; }
+  .gate input[type=email] { min-height: 46px; } .gate .go { min-height: 48px; }
+  .gate label.agree { font-size: 13px; } .gate .fine { font-size: 12px; margin: 0; }
+}
 .gate input[type=email]::placeholder { color: #8C8288; }
 .gate label.agree { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: #B3AAB0; line-height: 1.45; }
 .gate label.agree input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: #E31E54; }
@@ -143,13 +157,16 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     <ul>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>12 quick statements on how you ask for and use feedback</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Your full report, emailed to you when you finish</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>New tools and updates when they launch</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Practical ideas for putting it to work</li>
     </ul>
-    <input type="email" id="gateEmail" placeholder="your@email.com" autocomplete="email" inputmode="email" aria-label="Your email">
-    <label class="agree"><input type="checkbox" id="gateAgree"><span>I agree to receive emails from Jason Moore. You can unsubscribe at any time.</span></label>
+    <p class="gate-note"><b>The check-up is free.</b> In return, I'll email you practical feedback ideas. If they're not useful, unsubscribe in one click - Jason.</p>
+    <input type="email" id="gateEmail" placeholder="your@email.com" autocomplete="email" inputmode="email" aria-label="Your email" aria-describedby="gateEmailErr">
+    <p class="gate-err" id="gateEmailErr" role="alert" hidden></p>
+    <label class="agree"><input type="checkbox" id="gateAgree"><span>Yes, send me my report and other simple ways to get better at feedback. I can unsubscribe at any time.</span></label>
+    <p class="gate-err" id="gateAgreeErr" role="alert" hidden></p>
     <button type="submit" class="go" id="gateGo">Start my check-up</button>
     <p class="gate-msg" id="gateMsg" role="status"></p>
-    <p class="fine">When you finish, we save your answers with your email so your report link works.</p>
+    <p class="fine">We save your answers with your email so we can send your report and your link keeps working.</p>
   </form>
 </div>
 
@@ -335,8 +352,13 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   $('gateForm').addEventListener('submit', async e => {
     e.preventDefault();
     const email = $('gateEmail').value.trim(), msg = $('gateMsg'), btn = $('gateGo');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; return; }
-    if (!$('gateAgree').checked) { msg.textContent = 'Please tick the box to agree to emails.'; return; }
+    const badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), noTick = !$('gateAgree').checked;
+    const show = (id, on, text) => { const el = $(id); el.hidden = !on; el.textContent = on ? text : ''; };
+    show('gateEmailErr', badEmail, 'Enter your email so I can send your report.');
+    show('gateAgreeErr', noTick, 'Tick the box to start your check-up.');
+    $('gateEmail').classList.toggle('bad', badEmail);
+    if (badEmail) { $('gateEmail').focus(); return; }
+    if (noTick) return;
     btn.disabled = true; msg.textContent = ''; btn.textContent = 'Starting\u2026';
     try {
       // Nothing is sent yet. The email and the report code go to SendFox when they finish (see sendReport).
