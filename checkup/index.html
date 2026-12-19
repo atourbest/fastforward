@@ -277,19 +277,18 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     try { navigator.clipboard.writeText(text).then(() => { statusEl.textContent = okMsg; }, fallback); } catch (e) { fallback(); }
   }
 
-  // Sends the email address and this check-up's report code to SendFox when they finish.
-  // The first one from this device triggers the report email; later ones show the report link on the page.
-  const SENT = 'ff-checkup-report-sent';
+  // When they finish: email them the link to this check-up's full report (one-to-one, so retakes get one too),
+  // and add them to the SendFox list. If the email can't be sent, the summary shows the report link instead.
   function sendReport(rec) {
-    const em = myEmail(); let first = false;
-    try { first = !localStorage.getItem(SENT); } catch (e) {}
-    if (!em || location.protocol !== 'https:') { if (em && first && new URLSearchParams(location.search).has('gate')) rec.mail = 'sent'; return; }
-    rec.mail = first ? 'sending' : 'again'; save();
-    fetch('/.netlify/functions/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: em, listId: 694896, consent: true, report: toCode(rec) }) })
-      .then(r => r.json().catch(() => ({})).then(d => { if (!r.ok || !d.success || d.field === false) throw new Error('x'); }))
-      .then(() => { if (first) { rec.mail = 'sent'; try { localStorage.setItem(SENT, new Date().toISOString()); } catch (e) {} save(); } })
-      .catch(() => { if (first) { rec.mail = 'failed'; save(); if (cSaved === rec.id && ci > QS.length) renderCheck(false); } });
+    const em = myEmail();
+    if (!em || location.protocol !== 'https:') { if (em && new URLSearchParams(location.search).has('gate')) rec.mail = 'sent'; return; }
+    rec.mail = 'sending'; save();
+    const post = (fn, data) => fetch('/.netlify/functions/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    post('subscribe', { email: em, listId: 694896, consent: true, report: toCode(rec) }).catch(() => {});
+    post('report', { email: em, report: toCode(rec), id: rec.id })
+      .then(r => r.json().catch(() => ({})).then(d => { if (!r.ok || !d.success) throw new Error('x'); }))
+      .then(() => { rec.mail = 'sent'; save(); })
+      .catch(() => { rec.mail = 'failed'; save(); if (cSaved === rec.id && ci > QS.length) renderCheck(false); });
   }
 
   function renderCheck(focus) {
