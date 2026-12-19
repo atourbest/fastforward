@@ -76,7 +76,8 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .sent { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; border: 1px solid var(--line); margin: 6px 0 10px; }
 .sent h1 { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 0; outline: none; }
 .sent { margin-top: 0 !important; }
-.sum-eyebrow { display: block; margin-top: 14px; }
+.sum-h { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 16px 0 0; }
+.sum-eyebrow { display: block; margin-top: 2px; }
 .sum .tag { font-style: normal; font-weight: 600; color: var(--fg); }
 .foot a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .sent span { font-size: 15px; line-height: 1.45; }
@@ -272,7 +273,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
       } else {
         const em = myEmail();
         box.innerHTML = '<div class="sent"><h1 tabindex="-1">Your full report is on its way</h1><span>We\'ve emailed it to ' + (em ? '<u>' + esc(em) + '</u>' : 'you') + '. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>' +
-          BASED + '<span class="eyebrow sum-eyebrow">Your summary' + (rec.date ? ' · ' + esc(fmt(rec.date)) : '') + '</span>' + summaryHtml(rec.scores) +
+          BASED + '<h2 class="sum-h">Your summary</h2>' + (rec.date ? '<span class="eyebrow sum-eyebrow">' + esc(fmt(rec.date)) + '</span>' : '') + summaryHtml(rec.scores) +
           '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK;
       }
     }
