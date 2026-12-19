@@ -328,7 +328,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
       if (linked) {
         box.innerHTML = NOTE + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
           '<div class="report">' + resultsHtml(linked.scores) + '</div>' +
-          '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
+          BOOK + '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>';
       } else {
         const prev = rec.id ? st.checks[st.checks.findIndex(c => c.id === rec.id) + 1] : null;
         const em = myEmail(), onWay = em && !viewing && (rec.mail === 'sending' || rec.mail === 'sent');
