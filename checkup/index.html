@@ -85,7 +85,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; padding: 0 18px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; }
 .note { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .note p { margin: 0; font-size: 17px; line-height: 1.5; }
-.note img { width: 48px; height: auto; display: block; margin-top: 2px; }
+.note .sig { font-weight: 600; }
 .based { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 14px; border-radius: 6px; background: var(--tint); margin-bottom: 8px; }
 .based img { width: 44px; height: auto; border-radius: 2px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: block; }
 .based > span { display: flex; flex-direction: column; gap: 2px; }
@@ -110,6 +110,13 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 .book > span { display: flex; flex-direction: column; gap: 4px; }
 .book b { font-family: var(--display); font-size: 18px; line-height: 1.2; margin-top: -3px; }
 .book span span { font-size: 15px; color: var(--muted); }
+.book .by { font-weight: 600; color: var(--fg) !important; }
+.bookwrap { border-radius: 6px; background: var(--tint); }
+.bookwrap .book { background: none; }
+.quotes { display: flex; flex-direction: column; gap: 12px; padding: 4px 18px 18px; }
+.quotes .stars { font-size: 16px; letter-spacing: 2px; }
+.quotes blockquote { margin: 0; font-size: 15px; line-height: 1.45; }
+.quotes cite { display: block; margin-top: 4px; font-style: normal; font-size: 14px; color: var(--muted); }
 .book i { font-style: normal; align-self: flex-start; margin-top: 6px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 4px; }
 /* One-time sign-up: a sheet over the blurred check-up (same design as the Peers notebook gate). */
 .gate { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(20, 18, 20, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -148,8 +155,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   <div class="bar" aria-hidden="true"><div id="cbar"></div></div>
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
-  <p class="foot">Your report link is sent to your email.<br><a href="https://getfastforward.com">getfastforward.com</a></p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.4)</p>
+  <p class="foot"><a href="https://getfastforward.com">getfastforward.com</a></p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.5)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -252,12 +259,14 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     return { scores, date: parseInt(m[2], 36) * 864e5 }; };
   const linked = fromCode(new URLSearchParams(location.search).get('r'));
   const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
-  const NOTE = '<div class="note"><p>Thanks for taking my FAST Forward check-up.</p><p>It\'s tempting to go straight to your crosses and feel bad about them. Try this instead: pick one statement you\'d like to answer differently a month from now.</p>' +
-    '<picture><source srcset="/images/signature-white.png" media="(prefers-color-scheme: dark)"><img src="/images/signature-jason.png" alt="Jason" width="110" height="68"></picture></div>';
+  const NOTE = '<div class="note"><p>Thanks for taking my FAST Forward check-up. Like me, you\u2019ll be tempted to go straight to your crosses and feel bad about them. Instead, just pick one statement you\'d like to answer differently a month from now\u2026 and do that!</p><p class="sig">Jason</p></div>';
   const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
-  const BOOK = '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
+ const BOOK = '<div class="bookwrap"><a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
     '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
-    '<span><b>Go deeper with the book</b><span>FAST Forward, the leadership fable behind the check-up.</span><i>Get it on Amazon</i></span></a>';
+    '<span><b>Want the whole story?</b><span>I wrote FAST Forward as a leadership fable, so you can see how Alex puts each of these ideas to work.</span><span class="by">Jason</span><i>Get it on Amazon</i></span></a>' +
+    '<div class="quotes"><span class="stars" role="img" aria-label="Five stars">\u2B50 \u2B50 \u2B50 \u2B50 \u2B50</span>' +
+    '<blockquote>\u201CFinally unlock the secret to effective feedback\u2026 in less than an hour\u201D<cite>Sabina Nawaz</cite></blockquote>' +
+    '<blockquote>\u201CThis book is perfect for managers who want to build trust and create a healthier team culture.\u201D<cite>Stefani Okomoto</cite></blockquote></div></div>';
   // The summary shown straight after the last statement: one score for each element.
   const summaryHtml = sc => '<div class="sums">' + PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
     return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span><em class="tag">' + esc(DEF[p][0]) + '</em> ' + esc(DEF[p][1]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
