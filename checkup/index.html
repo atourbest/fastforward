@@ -59,6 +59,20 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .res .pick:first-of-type { margin-top: 6px; }
 .def { font-size: 14px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
 .def b { color: var(--fg); font-weight: 600; }
+.sums { display: flex; flex-direction: column; }
+.sum { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.sum:last-child { border-bottom: 1px solid var(--line); }
+.sum .pico { width: 32px; height: 32px; stroke-width: 1.8; }
+.sum > span { display: flex; flex-direction: column; gap: 2px; }
+.sum > span b { font-family: var(--display); font-size: 18px; line-height: 1.2; }
+.sum > span span { font-size: 14px; color: var(--muted); }
+.sum strong { font-family: var(--display); font-size: 28px; line-height: 1; color: var(--accent-ink); }
+.sum strong i { font-style: normal; font-size: 14px; font-weight: 500; color: var(--muted); }
+.sent { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; border: 1px solid var(--line); margin-top: 6px; }
+.sent b { font-family: var(--display); font-size: 18px; }
+.sent span { font-size: 15px; line-height: 1.45; }
+.sent .fine2 { font-size: 13px; color: var(--muted); }
+a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; padding: 0 18px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; }
 .based { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 14px; border-radius: 6px; background: var(--tint); margin-bottom: 8px; }
 .based img { width: 44px; height: auto; border-radius: 2px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: block; }
 .based > span { display: flex; flex-direction: column; gap: 2px; }
@@ -107,7 +121,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <div class="bar" aria-hidden="true"><div id="cbar"></div></div>
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
-  <p class="foot">Your answers stay on this device.</p>
+  <p class="foot">Your report link is sent to your email.</p>
   <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.1)</p>
 </div>
 
@@ -118,14 +132,14 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     <h2 class="gate-title" id="gateTitle">CHECK-UP</h2>
     <ul>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>12 quick statements on how you're living FAST Forward</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>See every statement you agree and disagree with, by element</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Your full report, emailed to you when you finish</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>New tools and updates when they launch</li>
     </ul>
     <input type="email" id="gateEmail" placeholder="your@email.com" autocomplete="email" inputmode="email" aria-label="Your email">
     <label class="agree"><input type="checkbox" id="gateAgree"><span>I agree to receive emails from Jason Moore. You can unsubscribe at any time.</span></label>
     <button type="submit" class="go" id="gateGo">Start my check-up</button>
     <p class="gate-msg" id="gateMsg" role="status"></p>
-    <p class="fine">Only your email is shared. Your answers never leave this phone.</p>
+    <p class="fine">When you finish, we save your answers with your email so your report link works.</p>
   </form>
 </div>
 
@@ -200,7 +214,22 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
           QS.filter(q => q.p === p && sc[q.t]).sort((x, y) => isYes(sc[y.t]) - isYes(sc[x.t]))
             .map(q => '<div class="pick">' + (isYes(sc[q.t]) ? ICON.up : ICON.down) + '<span><span class="sr">' + (isYes(sc[q.t]) ? 'Agree: ' : 'Disagree: ') + '</span>' + '<strong>' + esc(q.t) + '</strong><span class="why"><b class="' + (isYes(sc[q.t]) ? 'yay' : 'nudge') + '">' + esc(lead(q, isYes(sc[q.t]))) + '</b> ' + esc(isYes(sc[q.t]) ? q.y : q.n) + '</span></span></div>').join('') +
           '</div>'; }).join('');
-  let ci = 0, cSaved = null, moving = false, viewing = false;
+  // A report link carries the 12 answers and the date as a short code, so it opens on any device.
+  const toCode = rec => parseInt(QS.map(q => isYes(rec.scores[q.t]) ? '1' : '0').join(''), 2).toString(36) + '-' + Math.floor((rec.date || Date.now()) / 864e5).toString(36);
+  const fromCode = c => { const m = /^([0-9a-z]{1,3})-([0-9a-z]{1,5})$/.exec(c || ''); if (!m) return null;
+    const n = parseInt(m[1], 36); if (!(n >= 0 && n < 4096)) return null;
+    const bits = n.toString(2).padStart(12, '0'), scores = {}; QS.forEach((q, i) => { scores[q.t] = bits[i] === '1' ? 'yes' : 'no'; });
+    return { scores, date: parseInt(m[2], 36) * 864e5 }; };
+  const linked = fromCode(new URLSearchParams(location.search).get('r'));
+  const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
+  const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>Based on the book</b><span>This check-up follows FAST Forward, the leadership fable by Jason Moore.</span></span></div>';
+  const BOOK = '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
+    '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
+    '<span><b>Go deeper with the book</b><span>FAST Forward, the leadership fable behind the check-up.</span><i>Get it on Amazon</i></span></a>';
+  // The summary shown straight after the last statement: one score for each element.
+  const summaryHtml = sc => '<div class="sums">' + PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
+    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span>' + esc(DEF[p][0]) + '</span></span><strong>' + a.y + '<i> of ' + a.n + '</i></strong></div>'; }).join('') + '</div>';
+  let ci = linked ? QS.length + 1 : 0, cSaved = null, moving = false, viewing = false;
 
   function copyText(text, statusEl, okMsg) {
     const fallback = () => { statusEl.textContent = 'Copying is blocked here. Try again from the page in your browser.'; };
@@ -227,14 +256,17 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
         st.checks.unshift(nr); st.checkDraft = null; cSaved = nr.id; save();
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
-      box.innerHTML = '<span class="eyebrow">Your results' + (rec.date ? ' · ' + esc(fmt(rec.date)) : '') + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
-        '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>Based on the book</b><span>This check-up follows FAST Forward, the leadership fable by Jason Moore.</span></span></div>' +
-        resultsHtml(rec.scores) +
-        (cSaved && !viewing ? '<p class="help">Saved on this device.</p>' : '') +
-        '<div class="nav"><button id="ccopy" type="button">Copy my answers</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>' +
-        '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
-        '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
-        '<span><b>Go deeper with the book</b><span>FAST Forward, the leadership fable behind the check-up.</span><i>Get it on Amazon</i></span></a>';
+      if (linked) {
+        box.innerHTML = '<span class="eyebrow">Your full report · ' + esc(fmt(linked.date)) + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' + BASED +
+          resultsHtml(linked.scores) +
+          '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
+      } else {
+        const em = myEmail();
+        box.innerHTML = '<span class="eyebrow">Your summary' + (rec.date ? ' · ' + esc(fmt(rec.date)) : '') + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' + BASED +
+          summaryHtml(rec.scores) +
+          '<div class="sent"><b>Your full report is on its way</b><span>We\'ve emailed it to ' + (em ? '<u>' + esc(em) + '</u>' : 'you') + '. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>' +
+          '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK;
+      }
     }
     $('cback').hidden = ci === 0 || !!cSaved;
     // On a statement, Next shows only once it has an answer (after going Back), so nobody has to tap the same answer again.
@@ -272,7 +304,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   // Shown on the live https site, or anywhere with ?gate in the address for previews.
   const SIGNED = 'ff-checkup-signed-up', LIST_ID = 694896;
   const gateApplies = location.protocol === 'https:' || new URLSearchParams(location.search).has('gate');
-  if (gateApplies && !localStorage.getItem(SIGNED)) { $('gate').hidden = false; document.documentElement.style.overflow = 'hidden'; }
+  if (gateApplies && !linked && !localStorage.getItem(SIGNED)) { $('gate').hidden = false; document.documentElement.style.overflow = 'hidden'; }
   $('gateForm').addEventListener('submit', async e => {
     e.preventDefault();
     const email = $('gateEmail').value.trim(), msg = $('gateMsg'), btn = $('gateGo');
@@ -280,9 +312,8 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     if (!$('gateAgree').checked) { msg.textContent = 'Please tick the box to agree to emails.'; return; }
     btn.disabled = true; msg.textContent = ''; btn.textContent = 'Starting\u2026';
     try {
-      const r = await fetch('/.netlify/functions/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, listId: LIST_ID, consent: true }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+      // MOCK: nothing is sent here. The real build sends the email and report link to SendFox when they finish.
+      try { localStorage.setItem('ff-checkup-email', email); } catch (err) {}
       try { localStorage.setItem(SIGNED, new Date().toISOString()); } catch (err) {}
       $('gate').hidden = true; document.documentElement.style.overflow = '';
     } catch (err) { msg.textContent = err.message; btn.disabled = false; btn.textContent = 'Start my check-up'; }
