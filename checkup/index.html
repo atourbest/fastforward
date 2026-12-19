@@ -135,7 +135,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 .gate-grip { width: 44px; height: 5px; border-radius: 3px; background: #3A3237; align-self: center; }
 .gate-product { margin: 10px 0 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 18px; line-height: 1.1; color: #FF6B8E; }
 .gate-title { margin: -6px 0 4px; text-align: center; font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: .08em; line-height: 1.1; color: #FFFFFF; }
-.gate ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.gate ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.22); }
 .gate li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
 .gate li svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #FF6B8E; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .gate input[type=email] { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 8px; border: 1.5px solid #4A4046; background: #141214; color: #F2EEF0; font: inherit; }
@@ -180,7 +180,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     <ul>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>12 quick statements on how you ask for and use feedback</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Your full report, emailed to you when you finish</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Practical ideas for putting it to work</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Practical ideas for putting the planet’s simplest feedback method to work</li>
     </ul>
     <p class="gate-note"><b>The check-up is free.</b> In return, I'll email you practical feedback ideas. If they're not useful, unsubscribe in one click - Jason.</p>
     <input type="email" id="gateEmail" placeholder="your@email.com" autocomplete="email" inputmode="email" aria-label="Your email" aria-describedby="gateEmailErr">
@@ -244,7 +244,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     'Read each statement and tap Agree or Disagree. The next one appears by itself.',
     'Answer for what you actually do, not what you mean to do.',
     'Tap Back if you want to change an answer.',
-    'At the end you see your summary, and your full report is emailed to you.'
+    'At the end you see your mini report, and your full report is emailed to you.'
   ];
   const cd = () => st.checkDraft || (st.checkDraft = { scores: {} });
   const avg = (scores, part) => { const v = QS.filter(q => q.p === part && scores[q.t]); return v.length ? { y: v.filter(q => isYes(scores[q.t])).length, n: v.length } : null; };
@@ -273,7 +273,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     return { scores, date: parseInt(m[2], 36) * 864e5 }; };
   const linked = fromCode(new URLSearchParams(location.search).get('r'));
   const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
-  const NOTE = '<div class="note"><p>Thanks for taking my FAST Forward check-up. Like me, you\u2019ll be tempted to go straight to your crosses and feel bad about them. Instead, just pick one statement you\'d like to answer differently a month from now\u2026 and do that!</p>' +
+  const NOTE = '<div class="note"><p>Thanks for taking the FAST Forward check-up. Like me, you\u2019ll be tempted to go straight to your crosses and feel bad about them. Instead, just pick one statement you\'d like to answer differently a month from now\u2026 and do that!</p>' +
     '<p>That\'s why FAST Forward is the simplest feedback method on the planet. You don\'t have to do a million things. You just have to do one.</p><p class="sig">Jason</p></div>';
   const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
  const BOOK = '<div class="bookwrap"><a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
@@ -326,7 +326,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       if (linked) {
-        box.innerHTML = NOTE + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
+        box.innerHTML = NOTE + '<h1 class="sum-h" tabindex="-1">Full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
           '<div class="report">' + resultsHtml(linked.scores) + '</div>' +
           BOOK + '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>';
       } else {
@@ -336,8 +336,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
           ? '<div class="sent"><h1 tabindex="-1">Your full report is on its way</h1><span>We\'ve emailed it to <u>' + esc(em) + '</u>. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>'
           : '<div class="sent"><h1 tabindex="-1">Your full report is ready</h1><span>' + (rec.mail === 'failed' ? 'We couldn\'t email it this time, so open it here. ' : '') + 'It shows all 12 statements, with why each one matters and what to try next.</span>' +
             (rec.scores && Object.keys(rec.scores).length ? '<a class="btn primary" href="./?r=' + toCode(rec) + '">Open my full report</a>' : '') + '</div>') +
-          BASED + '<h2 class="sum-h">Your summary</h2>' + (rec.date ? '<span class="eyebrow sum-eyebrow">' + esc(fmt(rec.date)) + '</span>' : '') + summaryHtml(rec.scores) +
-          '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK +
+          '<h2 class="sum-h">Mini report</h2>' + (rec.date ? '<span class="eyebrow sum-eyebrow">' + esc(fmt(rec.date)) + '</span>' : '') + summaryHtml(rec.scores) +
+          BOOK +
           (prev ? '<div class="card"><b>Previous check-up</b><span>' + esc(fmt(prev.date)) + '</span><button type="button" class="last" id="clast">See my previous results</button></div>' : '');
       }
     }
