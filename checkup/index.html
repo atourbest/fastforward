@@ -59,6 +59,12 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .res .pick:first-of-type { margin-top: 6px; }
 .def { font-size: 14px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
 .res + .res { margin-top: 14px; }
+.pick strong { display: block; font-weight: 600; }
+.pick .why { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.pick { padding-bottom: 6px; }
+.why b { font-weight: 700; }
+.why .yay { color: var(--good); }
+.why .nudge { color: var(--accent-ink); }
 .pick { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .ico { width: 24px; height: 24px; margin-top: 1px; }
 .ico path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -96,7 +102,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.0)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.1)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -142,19 +148,19 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   const isYes = v => v === 'yes';
   // First-draft statements, three for each element.
   const QS = [
-    ['The FAST ask', 'I ask someone for feedback at least once a week.'],
-    ['The FAST ask', 'When I ask for feedback, I ask for one piece of forward-focused advice.'],
-    ['The FAST ask', 'When someone gives me advice, I say thank you and avoid defending myself.'],
-    ['FAST360', 'In the last three months, I have asked at least 1 person above me, 1 peer and 1 person below me for advice.'],
-    ['FAST360', 'After I ask for feedback, I always commit to one new behaviour from the advice I received.'],
-    ['FAST360', 'I follow up with the people who gave me advice to ask what change they have noticed.'],
-    ['ETC1', 'I set up my environment so I can\'t forget the new habit I\'m building.'],
-    ['ETC1', 'I track the new habit I\'m building using a digital or physical habit tracker.'],
-    ['ETC1', 'I work on one new habit at a time until it sticks.'],
-    ['Did I do my best today?', 'I start each day knowing the one thing I want to focus on.'],
-    ['Did I do my best today?', 'At the end of each day, I honestly ask myself whether I did my best.'],
-    ['Did I do my best today?', 'I end each day by setting my intention to do my best tomorrow.']
-  ].map(([p, t]) => ({ p, t }));
+    ['The FAST ask', 'I ask someone for feedback at least once a week.', "Keep it weekly. Asking often is what makes asking normal, for you and for the people around you. When advice is a small, regular thing, nobody braces for it, and you get it while you can still use it.", "Try asking one person this week. When you only ask once or twice a year, it becomes a big event and people hold back. A small ask every week makes it normal, and you hear things while you can still act on them."],
+    ['The FAST ask', 'When I ask for feedback, I ask for one piece of forward-focused advice.', "That's the heart of the FAST ask. One piece of advice about what to do next is easy to give and easy to act on. Keep your question small and specific and the answers stay useful.", "Ask for one piece of advice about what to do next. \"Any feedback?\" is too big to answer honestly, so people say \"all good\". A small, forward-looking question gets you something you can use tomorrow."],
+    ['The FAST ask', 'When someone gives me advice, I say thank you and avoid defending myself.', "This is what keeps the advice coming. When you say thank you and nothing else, people learn that it is safe to be honest with you. Keep doing it, even when you disagree.", "Next time, just say \"Thank you.\" When you explain or defend, people hear that their advice wasn't welcome, and they stop giving it. You don't have to agree. You only have to make it safe to tell you."],
+    ['FAST360', 'In the last three months, I have asked at least 1 person above me, 1 peer and 1 person below me for advice.', "You're seeing yourself from every side. Your boss, your peers and your team each notice different things, so asking all three gives you a far truer picture than any one of them could.", "Ask above, around and below you. Your boss, your peers and your team each see a different side of you. If you only hear from one direction, you're working from part of the picture. Start by writing down three names."],
+    ['FAST360', 'After I ask for feedback, I always commit to one new behaviour from the advice I received.', "One behaviour is the right number. Advice only counts when it changes what you do, and one clear change gets done where five get forgotten. Keep choosing one.", "Pick one behaviour from the advice you get. Advice only counts when it changes what you do, and trying to change everything usually changes nothing. Start with the thing you've heard before."],
+    ['FAST360', 'I follow up with the people who gave me advice to ask what change they have noticed.', "Following up closes the loop. It shows people their advice mattered, and it tells you whether the change is visible to anyone but you. That makes them far more willing to help again.", "Go back in a couple of months and ask what they've noticed. Without the follow-up, you never find out whether your change is visible, and the people who helped you never learn that their advice mattered."],
+    ['ETC1', 'I set up my environment so I can\'t forget the new habit I\'m building.', "You've made the habit hard to forget. That matters more than motivation, because most new habits are lost to forgetting. Keep letting your surroundings do the remembering for you.", "Put a reminder where you can't miss it. Most new habits are lost to forgetting, and willpower can't fix that. A Post-it note on your screen will do more for you than good intentions."],
+    ['ETC1', 'I track the new habit I\'m building using a digital or physical habit tracker.', "Tracking keeps you honest. A simple tick shows you what you actually did, which is often different from what you remember. It also makes a missed day obvious, so you can get back on track quickly.", "Start with one tick on paper each time you do it. Without a record you're relying on memory, and memory is generous. A tracker shows you what you actually did and makes a missed day obvious."],
+    ['ETC1', 'I work on one new habit at a time until it sticks.', "One at a time is how habits stick. Your attention is limited, and a single habit gets all of it. Stay with this one until you no longer have to think about it, then choose the next.", "Choose one habit and park the rest. Every new habit competes for the same limited attention, so working on several at once usually means none of them stick. Give one your full attention until it's automatic."],
+    ['Did I do my best today?', 'I start each day knowing the one thing I want to focus on.', "You start the day with a target. Knowing your one focus makes it easier to say no to everything else, and it gives you something clear to measure your effort against tonight.", "Name one focus each morning. Without it, the day gets decided by whatever arrives first, and tonight you'll have nothing clear to measure your effort against. One thing is enough."],
+    ['Did I do my best today?', 'At the end of each day, I honestly ask myself whether I did my best.', "This is the question that matters. You can't always control whether you succeeded, but you can always answer whether you did your best. Asking it honestly every day keeps the standard yours.", "Ask yourself tonight: did I do my best? You can't always control how the day turns out, but you can always answer that. Judging the day by results alone hides the effort, which is the part you can change tomorrow."],
+    ['Did I do my best today?', 'I end each day by setting my intention to do my best tomorrow.', "Setting your intention gives tomorrow a head start. Saying you intend to do your best makes you more likely to follow through, and it lets you close today whether it went well or badly.", "End the day by deciding to do your best tomorrow. Stating your intention makes you more likely to follow through. It takes a few seconds and it lets you close today, whether it went well or badly."]
+  ].map(([p, t, y, n]) => ({ p, t, y, n }));
   const TERMS = [
     ['The FAST ask', 'Frequently Asking for Simple and Tactical, Forward-focused advice.'],
     ['FAST360', 'Asking at least one person above you, one peer and one person below you for advice, then following up a couple of months later.'],
@@ -176,12 +182,16 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     up: '<svg class="ico up" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17 9"/></svg>',
     down: '<svg class="ico down" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
   };
+  // A short opener for each response.
+  const YAY = ['Nice one', 'Spot on', 'Great work', 'Love it', 'Perfect', 'Keep it up'];
+  const NUDGE = ['Not yet', 'One to try', 'Easy win here', 'Worth a go', 'Next step', 'Start small'];
+  const lead = (q, yes) => (yes ? YAY : NUDGE)[QS.indexOf(q) % 6] + (yes ? '!' : '.');
   // Each element: its name, its definition and every statement, agreed first.
   const resultsHtml = sc =>
       PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
         return '<div class="res"><h2>' + PART_ICON[p] + esc(p) + '</h2><span class="def">' + esc(DEF[p]) + '</span>' +
           QS.filter(q => q.p === p && sc[q.t]).sort((x, y) => isYes(sc[y.t]) - isYes(sc[x.t]))
-            .map(q => '<div class="pick">' + (isYes(sc[q.t]) ? ICON.up : ICON.down) + '<span><span class="sr">' + (isYes(sc[q.t]) ? 'Agree: ' : 'Disagree: ') + '</span>' + esc(q.t) + '</span></div>').join('') +
+            .map(q => '<div class="pick">' + (isYes(sc[q.t]) ? ICON.up : ICON.down) + '<span><span class="sr">' + (isYes(sc[q.t]) ? 'Agree: ' : 'Disagree: ') + '</span>' + '<strong>' + esc(q.t) + '</strong><span class="why"><b class="' + (isYes(sc[q.t]) ? 'yay' : 'nudge') + '">' + esc(lead(q, isYes(sc[q.t]))) + '</b> ' + esc(isYes(sc[q.t]) ? q.y : q.n) + '</span></span></div>').join('') +
           '</div>'; }).join('');
   let ci = 0, cSaved = null, moving = false, viewing = false;
 
