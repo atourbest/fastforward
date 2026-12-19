@@ -76,7 +76,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .sent { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; border: 1px solid var(--line); margin: 6px 0 10px; }
 .sent h1 { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 0; outline: none; }
 .sent { margin-top: 0 !important; }
-.sum-h { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 16px 0 0; }
+.sum-h { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 16px 0 0; outline: none; }
 .sum-eyebrow { display: block; margin-top: 2px; }
 .sum .tag { font-style: normal; font-weight: 600; color: var(--fg); }
 .foot a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
@@ -220,7 +220,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     'Read each statement and tap Agree or Disagree. The next one appears by itself.',
     'Answer for what you actually do, not what you mean to do.',
     'Tap Back if you want to change an answer.',
-    'At the end you see every statement, sorted by element. Only you see your answers.'
+    'At the end you see your summary, and your full report is emailed to you.'
   ];
   const cd = () => st.checkDraft || (st.checkDraft = { scores: {} });
   const avg = (scores, part) => { const v = QS.filter(q => q.p === part && scores[q.t]); return v.length ? { y: v.filter(q => isYes(scores[q.t])).length, n: v.length } : null; };
@@ -299,7 +299,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       if (linked) {
-        box.innerHTML = '<span class="eyebrow">Your full report · ' + esc(fmt(linked.date)) + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' + BASED +
+        box.innerHTML = BASED + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
           resultsHtml(linked.scores) +
           '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
       } else {
@@ -312,7 +312,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
           '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK;
       }
     }
-    $('cback').hidden = ci === 0 || !!cSaved;
+    $('cback').hidden = ci === 0 || !!cSaved || !!linked;
     // On a statement, Next shows only once it has an answer (after going Back), so nobody has to tap the same answer again.
     $('cnext').hidden = ci > 0 && !(ci <= N && cd().scores[QS[ci - 1].t] != null);
     $('cnext').textContent = ci === 0 ? 'Start' : ci === N ? 'See my results' : 'Next';
