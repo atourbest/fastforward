@@ -58,6 +58,12 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .res .pick:first-of-type { margin-top: 6px; }
 .def { font-size: 14px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
+.def b { color: var(--fg); font-weight: 600; }
+.based { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 14px; border-radius: 6px; background: var(--tint); margin-bottom: 8px; }
+.based img { width: 44px; height: auto; border-radius: 2px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: block; }
+.based > span { display: flex; flex-direction: column; gap: 2px; }
+.based b { font-family: var(--display); font-size: 15px; }
+.based span span { font-size: 14px; color: var(--muted); line-height: 1.35; }
 .res + .res { margin-top: 14px; }
 .pick strong { display: block; font-weight: 600; }
 .pick .why { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
@@ -161,11 +167,12 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     ['Did I do my best today?', 'At the end of each day, I honestly ask myself whether I did my best.', "This is the question that matters. You can't always control whether you succeeded, but you can always answer whether you did your best. Asking it honestly every day keeps the standard yours.", "Ask yourself tonight: did I do my best? You can't always control how the day turns out, but you can always answer that. Judging the day by results alone hides the effort, which is the part you can change tomorrow."],
     ['Did I do my best today?', 'I end each day by setting my intention to do my best tomorrow.', "Setting your intention gives tomorrow a head start. Saying you intend to do your best makes you more likely to follow through, and it lets you close today whether it went well or badly.", "End the day by deciding to do your best tomorrow. Stating your intention makes you more likely to follow through. It takes a few seconds and it lets you close today, whether it went well or badly."]
   ].map(([p, t, y, n]) => ({ p, t, y, n }));
+  // Each element: a short tag line, then a one-sentence tie back to the book.
   const TERMS = [
-    ['The FAST ask', 'The heart of FAST Forward. In the book, Alex Parker learns from Dr. Chen to ask frequently for simple, tactical, forward-focused advice, and it changes how he leads.'],
-    ['FAST360', 'In the book, Dr. Chen sketches FAST360 for Alex on a napkin: ask one person above you, one peer and one person below you, commit to one change, then follow up a couple of months later.'],
-    ['ETC1', 'In the book, Alex writes ETC1 down the side of his whiteboard to make new habits stick: Environment is everything, Track it all, Consistency beats intensity, 1 thing at a time.'],
-    ['Did I do my best today?', 'In the book, Dr. Chen hands Alex a new chapter: four questions to end each day, on your focus, your effort, what you did and your intention for tomorrow.']
+    ['The FAST ask', ['The heart of FAST Forward.', 'In the book, Alex Parker learns from Dr. Chen to ask frequently for simple, tactical, forward-focused advice, and it changes how he leads.']],
+    ['FAST360', ['The all-round view.', 'In the book, Dr. Chen advises Alex to get more perspectives by asking one person above him, one peer and one person below him, and then following up.']],
+    ['ETC1', ['How to make feedback stick.', 'In the book, when Alex realises he isn\'t acting on the advice he\'s receiving, he uses ETC1 to make the habit stick.']],
+    ['Did I do my best today?', ['The daily check-in.', 'In the book, Dr. Chen advises Alex to ask himself a few simple questions every evening.']]
   ];
   const DEF = Object.fromEntries(TERMS);
   const HOW = [
@@ -189,7 +196,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   // Each element: its name, its definition and every statement, agreed first.
   const resultsHtml = sc =>
       PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
-        return '<div class="res"><h2>' + PART_ICON[p] + esc(p) + '</h2><span class="def">' + esc(DEF[p]) + '</span>' +
+        return '<div class="res"><h2>' + PART_ICON[p] + esc(p) + '</h2><span class="def"><b>' + esc(DEF[p][0]) + '</b> ' + esc(DEF[p][1]) + '</span>' +
           QS.filter(q => q.p === p && sc[q.t]).sort((x, y) => isYes(sc[y.t]) - isYes(sc[x.t]))
             .map(q => '<div class="pick">' + (isYes(sc[q.t]) ? ICON.up : ICON.down) + '<span><span class="sr">' + (isYes(sc[q.t]) ? 'Agree: ' : 'Disagree: ') + '</span>' + '<strong>' + esc(q.t) + '</strong><span class="why"><b class="' + (isYes(sc[q.t]) ? 'yay' : 'nudge') + '">' + esc(lead(q, isYes(sc[q.t]))) + '</b> ' + esc(isYes(sc[q.t]) ? q.y : q.n) + '</span></span></div>').join('') +
           '</div>'; }).join('');
@@ -221,6 +228,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       box.innerHTML = '<span class="eyebrow">Your results' + (rec.date ? ' · ' + esc(fmt(rec.date)) : '') + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
+        '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>Based on the book</b><span>This check-up follows FAST Forward, the leadership fable by Jason Moore.</span></span></div>' +
         resultsHtml(rec.scores) +
         (cSaved && !viewing ? '<p class="help">Saved on this device.</p>' : '') +
         '<div class="nav"><button id="ccopy" type="button">Copy my answers</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>' +
