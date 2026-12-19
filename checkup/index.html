@@ -60,12 +60,16 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .def { font-size: 14px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
 .def b { color: var(--fg); font-weight: 600; }
 .sums { display: flex; flex-direction: column; }
-.sum { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.sum { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
 .sum:last-child { border-bottom: 1px solid var(--line); }
 .sum .pico { width: 32px; height: 32px; stroke-width: 1.8; }
 .sum > span { display: flex; flex-direction: column; gap: 2px; }
 .sum > span b { font-family: var(--display); font-size: 18px; line-height: 1.2; }
 .sum > span span { font-size: 14px; color: var(--muted); }
+.sum .segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.sum .segs i { height: 14px; border-radius: 3px; background: var(--line); }
+.sum .segs i.on { background: var(--good); }
+.sum { align-items: start; }
 .sum strong { font-family: var(--display); font-size: 28px; line-height: 1; color: var(--accent-ink); }
 .sum strong i { font-style: normal; font-size: 14px; font-weight: 500; color: var(--muted); }
 .sent { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; border: 1px solid var(--line); margin-top: 6px; }
@@ -228,7 +232,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     '<span><b>Go deeper with the book</b><span>FAST Forward, the leadership fable behind the check-up.</span><i>Get it on Amazon</i></span></a>';
   // The summary shown straight after the last statement: one score for each element.
   const summaryHtml = sc => '<div class="sums">' + PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
-    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span>' + esc(DEF[p][0]) + '</span></span><strong>' + a.y + '<i> of ' + a.n + '</i></strong></div>'; }).join('') + '</div>';
+    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span>' + esc(DEF[p][0]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
   let ci = linked ? QS.length + 1 : 0, cSaved = null, moving = false, viewing = false;
 
   function copyText(text, statusEl, okMsg) {
