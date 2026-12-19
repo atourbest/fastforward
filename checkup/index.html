@@ -23,11 +23,15 @@
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.5;
   padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-x: clip; }
 .app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-.top-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.top-row { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.strap { font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--muted); text-align: center; }
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-row .bar { flex: 1 1 auto; }
+.count:empty { display: none; }
 .brand { display: block; line-height: 0; }
 .brand img { height: 26px; width: auto; display: block; }
 .gate-product img { height: 24px; width: auto; display: block; margin: 0 auto; }
-.count { justify-self: end; white-space: nowrap; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count { flex: none; white-space: nowrap; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar { height: 6px; border-radius: 1px; background: var(--line); overflow: hidden; }
 .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
 @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
@@ -160,11 +164,11 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 </style></head><body>
 
 <div class="app">
-  <div class="top-row"><span></span><span class="brand"><img src="../images/wordmark-checkup.png" alt="FAST Forward" width="1483" height="223"></span><span class="count" id="count"></span></div>
-  <div class="bar" aria-hidden="true"><div id="cbar"></div></div>
+  <div class="top-row"><span class="brand"><img src="../images/wordmark-checkup.png" alt="FAST Forward" width="1483" height="223"></span><span class="strap">The simplest feedback method on the planet</span></div>
+  <div class="bar-row"><div class="bar" aria-hidden="true"><div id="cbar"></div></div><span class="count" id="count"></span></div>
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
-  <p class="foot tagline"><img src="../images/golden-hare.png" alt="" width="240" height="110"><b>FAST Forward</b><br>The simplest feedback method on the planet.<br><a href="https://getfastforward.com">getfastforward.com</a></p>
+  <p class="foot tagline"><img src="../images/golden-hare.png" alt="" width="240" height="110"><b>FAST Forward</b><br><a href="https://getfastforward.com">getfastforward.com</a></p>
   <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.7)</p>
 </div>
 
