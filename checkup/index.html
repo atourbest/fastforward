@@ -252,7 +252,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     return { scores, date: parseInt(m[2], 36) * 864e5 }; };
   const linked = fromCode(new URLSearchParams(location.search).get('r'));
   const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
-  const NOTE = '<div class="note"><p>Thanks for taking the check-up.</p><p>It\'s tempting to go straight to your crosses and feel bad about them. Try this instead: pick one statement you\'d like to answer differently a month from now.</p>' +
+  const NOTE = '<div class="note"><p>Thanks for taking my FAST Forward check-up.</p><p>It\'s tempting to go straight to your crosses and feel bad about them. Try this instead: pick one statement you\'d like to answer differently a month from now.</p>' +
     '<picture><source srcset="/images/signature-white.png" media="(prefers-color-scheme: dark)"><img src="/images/signature-jason.png" alt="Jason" width="110" height="68"></picture></div>';
   const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
   const BOOK = '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
