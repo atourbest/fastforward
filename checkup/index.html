@@ -156,7 +156,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot"><a href="https://getfastforward.com">getfastforward.com</a></p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.5)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.6)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -266,7 +266,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     '<span><b>Want the whole story?</b><span>I wrote FAST Forward as a leadership fable, so you can see how Alex puts each of these ideas to work - Jason.</span><i>Get it on Amazon</i></span></a>' +
     '<div class="quotes"><span class="stars" role="img" aria-label="Five stars">\u2605\u2605\u2605\u2605\u2605</span>' +
     '<blockquote>\u201CFinally unlock the secret to effective feedback\u2026 in less than an hour\u201D<cite>Sabina Nawaz</cite></blockquote>' +
-    '<blockquote>\u201CThis book is perfect for managers who want to build trust and create a healthier team culture.\u201D<cite>Stefani Okomoto</cite></blockquote></div></div>';
+    '<blockquote>\u201CThis book is perfect for managers who want to build trust and create a healthier team culture.\u201D<cite>Stefani Okamoto</cite></blockquote></div></div>';
   // The summary shown straight after the last statement: one score for each element.
   const summaryHtml = sc => '<div class="sums">' + PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
     return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span><em class="tag">' + esc(DEF[p][0]) + '</em> ' + esc(DEF[p][1]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
@@ -277,19 +277,18 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     try { navigator.clipboard.writeText(text).then(() => { statusEl.textContent = okMsg; }, fallback); } catch (e) { fallback(); }
   }
 
-  // Sends the email address and this check-up's report code to SendFox when they finish.
-  // The first one from this device triggers the report email; later ones show the report link on the page.
-  const SENT = 'ff-checkup-report-sent';
+  // When they finish: email them the link to this check-up's full report (one-to-one, so retakes get one too),
+  // and add them to the SendFox list. If the email can't be sent, the summary shows the report link instead.
   function sendReport(rec) {
-    const em = myEmail(); let first = false;
-    try { first = !localStorage.getItem(SENT); } catch (e) {}
-    if (!em || location.protocol !== 'https:') { if (em && first && new URLSearchParams(location.search).has('gate')) rec.mail = 'sent'; return; }
-    rec.mail = first ? 'sending' : 'again'; save();
-    fetch('/.netlify/functions/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: em, listId: 694896, consent: true, report: toCode(rec) }) })
-      .then(r => r.json().catch(() => ({})).then(d => { if (!r.ok || !d.success || d.field === false) throw new Error('x'); }))
-      .then(() => { if (first) { rec.mail = 'sent'; try { localStorage.setItem(SENT, new Date().toISOString()); } catch (e) {} save(); } })
-      .catch(() => { if (first) { rec.mail = 'failed'; save(); if (cSaved === rec.id && ci > QS.length) renderCheck(false); } });
+    const em = myEmail();
+    if (!em || location.protocol !== 'https:') { if (em && new URLSearchParams(location.search).has('gate')) rec.mail = 'sent'; return; }
+    rec.mail = 'sending'; save();
+    const post = (fn, data) => fetch('/.netlify/functions/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    post('subscribe', { email: em, listId: 694896, consent: true, report: toCode(rec) }).catch(() => {});
+    post('report', { email: em, report: toCode(rec), id: rec.id })
+      .then(r => r.json().catch(() => ({})).then(d => { if (!r.ok || !d.success) throw new Error('x'); }))
+      .then(() => { rec.mail = 'sent'; save(); })
+      .catch(() => { rec.mail = 'failed'; save(); if (cSaved === rec.id && ci > QS.length) renderCheck(false); });
   }
 
   function renderCheck(focus) {
@@ -300,8 +299,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     if (ci === 0) {
       box.innerHTML = '<span class="eyebrow">Personal check-up</span><h1 tabindex="-1">How am I living FAST Forward?</h1>' +
         '<p class="help">' + N + ' statements about you. It takes about 3 minutes.</p>' +
-        '<ol class="how">' + HOW.map(h => '<li><span>' + esc(h) + '</span></li>').join('') + '</ol>' +
-        (last ? '<div class="card"><b>Last check-up</b><span>' + esc(fmt(last.date)) + '</span><button type="button" class="last" id="clast">See my last results</button></div>' : '');
+        '<ol class="how">' + HOW.map(h => '<li><span>' + esc(h) + '</span></li>').join('') + '</ol>';
     } else if (ci <= N) {
       const q = QS[ci - 1], cur = cd().scores[q.t];
       box.innerHTML = '<h1 tabindex="-1">' + esc(q.t) + '</h1>' +
@@ -317,13 +315,15 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
           resultsHtml(linked.scores) +
           '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
       } else {
-        const em = myEmail(), onWay = em && (rec.mail === 'sending' || rec.mail === 'sent');
+        const prev = rec.id ? st.checks[st.checks.findIndex(c => c.id === rec.id) + 1] : null;
+        const em = myEmail(), onWay = em && !viewing && (rec.mail === 'sending' || rec.mail === 'sent');
         box.innerHTML = (onWay
           ? '<div class="sent"><h1 tabindex="-1">Your full report is on its way</h1><span>We\'ve emailed it to <u>' + esc(em) + '</u>. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>'
           : '<div class="sent"><h1 tabindex="-1">Your full report is ready</h1><span>' + (rec.mail === 'failed' ? 'We couldn\'t email it this time, so open it here. ' : '') + 'It shows all 12 statements, with why each one matters and what to try next.</span>' +
             (rec.scores && Object.keys(rec.scores).length ? '<a class="btn primary" href="./?r=' + toCode(rec) + '">Open my full report</a>' : '') + '</div>') +
           BASED + '<h2 class="sum-h">Your summary</h2>' + (rec.date ? '<span class="eyebrow sum-eyebrow">' + esc(fmt(rec.date)) + '</span>' : '') + summaryHtml(rec.scores) +
-          '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK;
+          '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK +
+          (prev ? '<div class="card"><b>Previous check-up</b><span>' + esc(fmt(prev.date)) + '</span><button type="button" class="last" id="clast">See my previous results</button></div>' : '');
       }
     }
     $('cback').hidden = ci === 0 || !!cSaved || !!linked;
@@ -354,7 +354,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     if (e.target.id === 'ccopy') { const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores }; copyText(checkText(rec.scores), $('cstatus'), 'Copied. Paste it into a message to your accountability buddy.'); }
     if (e.target.id === 'cagain') { cSaved = null; viewing = false; ci = 0; renderCheck(true); }
     // Opens the most recent saved results, without starting a new check-up.
-    if (e.target.id === 'clast' && st.checks[0]) { cSaved = st.checks[0].id; viewing = true; ci = QS.length + 1; renderCheck(true); }
+    if (e.target.id === 'clast') { const older = st.checks[st.checks.findIndex(c => c.id === cSaved) + 1]; if (older) { cSaved = older.id; viewing = true; ci = QS.length + 1; renderCheck(true); } }
   });
   renderCheck(false);
 
