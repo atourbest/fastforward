@@ -23,11 +23,15 @@
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.5;
   padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-x: clip; }
 .app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-.top-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.top-row { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.strap { font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--muted); text-align: center; }
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-row .bar { flex: 1 1 auto; }
+.count:empty { display: none; }
 .brand { display: block; line-height: 0; }
 .brand img { height: 26px; width: auto; display: block; }
 .gate-product img { height: 24px; width: auto; display: block; margin: 0 auto; }
-.count { justify-self: end; white-space: nowrap; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count { flex: none; white-space: nowrap; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar { height: 6px; border-radius: 1px; background: var(--line); overflow: hidden; }
 .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
 @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
@@ -79,6 +83,9 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .sum-h { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 16px 0 0; outline: none; }
 .sum-eyebrow { display: block; margin-top: 2px; }
 .sum .tag { font-style: normal; font-weight: 600; color: var(--fg); }
+.foot.tagline { margin-top: 12px; }
+.foot.tagline img { display: block; width: 44px; height: auto; margin: 0 auto 2px; }
+.foot.tagline b { color: var(--fg); font-family: var(--display); font-size: 14px; }
 .foot a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .sent span { font-size: 15px; line-height: 1.45; }
 .sent .fine2 { font-size: 13px; color: var(--muted); }
@@ -92,6 +99,10 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 .based b { font-family: var(--display); font-size: 15px; }
 .based span span { font-size: 14px; color: var(--muted); line-height: 1.35; }
 .res + .res { margin-top: 14px; }
+/* Full report: every other element sits on a light tint so the four blocks are easy to tell apart. */
+.report { display: flex; flex-direction: column; gap: 6px; }
+.report .res { padding: 16px 14px; border-radius: 6px; margin: 0 -14px; }
+.report .res:nth-child(odd) { background: var(--tint); }
 .pick strong { display: block; font-weight: 600; }
 .pick .why { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .pick { padding-bottom: 6px; }
@@ -115,7 +126,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 .bookwrap .book { background: none; }
 .quotes { display: flex; flex-direction: column; gap: 12px; padding: 4px 18px 18px; }
 .quotes .stars { font-size: 22px; line-height: 1; letter-spacing: 4px; color: #F59E0B; text-align: center; font-family: Arial, sans-serif; }
-.quotes blockquote { margin: 0; font-size: 15px; line-height: 1.45; }
+.quotes blockquote { margin: 0; text-align: center; font-size: 15px; line-height: 1.45; }
 .quotes cite { display: block; margin-top: 4px; font-style: normal; font-size: 14px; color: var(--muted); }
 .book i { font-style: normal; align-self: flex-start; margin-top: 6px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 4px; }
 /* One-time sign-up: a sheet over the blurred check-up (same design as the Peers notebook gate). */
@@ -124,10 +135,12 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 .gate-grip { width: 44px; height: 5px; border-radius: 3px; background: #3A3237; align-self: center; }
 .gate-product { margin: 10px 0 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 18px; line-height: 1.1; color: #FF6B8E; }
 .gate-title { margin: -6px 0 4px; text-align: center; font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: .08em; line-height: 1.1; color: #FFFFFF; }
-.gate ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.gate ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.22); }
 .gate li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
 .gate li svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #FF6B8E; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .gate input[type=email] { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 8px; border: 1.5px solid #4A4046; background: #141214; color: #F2EEF0; font: inherit; }
+.gate-foot { margin: 6px 0 0; text-align: center; font-size: 12px; line-height: 1.45; color: #8C8288; }
+.gate-foot b { color: #F2EEF0; font-family: var(--display); font-size: 13px; }
 .gate-note { margin: 2px 0; font-size: 15px; line-height: 1.4; }
 .gate-note b { font-weight: 700; }
 .gate-err { margin: -6px 0 0; font-size: 14px; line-height: 1.35; color: #FF6B8E; font-weight: 600; }
@@ -151,12 +164,12 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
 </style></head><body>
 
 <div class="app">
-  <div class="top-row"><span></span><span class="brand"><img src="../images/wordmark-checkup.png" alt="FAST Forward" width="1483" height="223"></span><span class="count" id="count"></span></div>
-  <div class="bar" aria-hidden="true"><div id="cbar"></div></div>
+  <div class="top-row"><span class="brand"><img src="../images/wordmark-checkup.png" alt="FAST Forward" width="1483" height="223"></span><span class="strap">The simplest feedback method on the planet</span></div>
+  <div class="bar-row"><div class="bar" aria-hidden="true"><div id="cbar"></div></div><span class="count" id="count"></span></div>
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
-  <p class="foot"><a href="https://getfastforward.com">getfastforward.com</a></p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.6)</p>
+  <p class="foot tagline"><img src="../images/golden-hare.png" alt="" width="240" height="110"><b>FAST Forward</b><br><a href="https://getfastforward.com">getfastforward.com</a></p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.7)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -167,7 +180,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     <ul>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>12 quick statements on how you ask for and use feedback</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Your full report, emailed to you when you finish</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Practical ideas for putting it to work</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Practical ideas for putting the planet’s simplest feedback method to work</li>
     </ul>
     <p class="gate-note"><b>The check-up is free.</b> In return, I'll email you practical feedback ideas. If they're not useful, unsubscribe in one click - Jason.</p>
     <input type="email" id="gateEmail" placeholder="your@email.com" autocomplete="email" inputmode="email" aria-label="Your email" aria-describedby="gateEmailErr">
@@ -177,6 +190,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     <button type="submit" class="go" id="gateGo">Start my check-up</button>
     <p class="gate-msg" id="gateMsg" role="status"></p>
     <p class="fine">We save your answers with your email so we can send your report and your link keeps working.</p>
+    <p class="gate-foot"><b>FAST Forward</b><br>The simplest feedback method on the planet.<br>© 2026 Jason Moore. All rights reserved.</p>
   </form>
 </div>
 
@@ -220,17 +234,17 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   ].map(([p, t, y, n]) => ({ p, t, y, n }));
   // Each element: a short tag line, then a one-sentence tie back to the book.
   const TERMS = [
-    ['The FAST ask', ['The heart of FAST Forward.', 'In the book, Alex Parker learns from Dr. Chen to ask frequently for simple, tactical, forward-focused advice, and it changes how he leads.']],
-    ['FAST360', ['The all-round view.', 'In the book, Dr. Chen advises Alex to get more perspectives by asking one person above him, one peer and one person below him, and then following up.']],
-    ['ETC1', ['How to make feedback stick.', 'In the book, when Alex realises he isn\'t acting on the advice he\'s receiving, he uses ETC1 to make the habit stick.']],
-    ['Did I do my best today?', ['The daily check-in.', 'In the book, Dr. Chen advises Alex to ask himself a few simple questions every evening.']]
+    ['The FAST ask', ['The heart of FAST Forward.', 'In the book, Alex Parker learns from Dr. Chen to ask frequently for simple, tactical, forward-focused advice, and it changes how he leads.', 'The heart of FAST Forward: ask often for simple, forward-focused advice.']],
+    ['FAST360', ['The all-round view.', 'In the book, Dr. Chen advises Alex to get more perspectives by asking one person above him, one peer and one person below him, and then following up.', 'The all-round view: get feedback from every perspective.']],
+    ['ETC1', ['How to make feedback stick.', 'In the book, when Alex realises he isn\'t acting on the advice he\'s receiving, he uses ETC1 to make the habit stick.', 'How to make feedback stick: turn advice into a habit.']],
+    ['Did I do my best today?', ['The daily check-in.', 'In the book, Dr. Chen advises Alex to ask himself a few simple questions every evening.', 'The daily check-in: a few simple questions every evening.']]
   ];
   const DEF = Object.fromEntries(TERMS);
   const HOW = [
     'Read each statement and tap Agree or Disagree. The next one appears by itself.',
     'Answer for what you actually do, not what you mean to do.',
     'Tap Back if you want to change an answer.',
-    'At the end you see your summary, and your full report is emailed to you.'
+    'At the end you see your mini report, and your full report is emailed to you.'
   ];
   const cd = () => st.checkDraft || (st.checkDraft = { scores: {} });
   const avg = (scores, part) => { const v = QS.filter(q => q.p === part && scores[q.t]); return v.length ? { y: v.filter(q => isYes(scores[q.t])).length, n: v.length } : null; };
@@ -259,17 +273,18 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     return { scores, date: parseInt(m[2], 36) * 864e5 }; };
   const linked = fromCode(new URLSearchParams(location.search).get('r'));
   const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
-  const NOTE = '<div class="note"><p>Thanks for taking my FAST Forward check-up. Like me, you\u2019ll be tempted to go straight to your crosses and feel bad about them. Instead, just pick one statement you\'d like to answer differently a month from now\u2026 and do that!</p><p class="sig">Jason</p></div>';
+  const NOTE = '<div class="note"><p>Thanks for taking the FAST Forward check-up. Like me, you\u2019ll be tempted to go straight to your crosses and feel bad about them. Instead, just pick one statement you\'d like to answer differently a month from now\u2026 and do that!</p>' +
+    '<p>That\'s why FAST Forward is the simplest feedback method on the planet. You don\'t have to do a million things. You just have to do one.</p><p class="sig">Jason</p></div>';
   const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
  const BOOK = '<div class="bookwrap"><a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
     '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
-    '<span><b>Want the whole story?</b><span>I wrote FAST Forward as a leadership fable, so you can see how Alex puts each of these ideas to work - Jason.</span><i>Get it on Amazon</i></span></a>' +
+    '<span><b>Want the whole story?</b><span>FAST Forward is a story, not a textbook. You watch one manager put these ideas to work, so you can see exactly how to do it yourself - Jason.</span><i>Get it on Amazon</i></span></a>' +
     '<div class="quotes"><span class="stars" role="img" aria-label="Five stars">\u2605\u2605\u2605\u2605\u2605</span>' +
     '<blockquote>\u201CFinally unlock the secret to effective feedback\u2026 in less than an hour\u201D<cite>Sabina Nawaz</cite></blockquote>' +
     '<blockquote>\u201CThis book is perfect for managers who want to build trust and create a healthier team culture.\u201D<cite>Stefani Okamoto</cite></blockquote></div></div>';
   // The summary shown straight after the last statement: one score for each element.
   const summaryHtml = sc => '<div class="sums">' + PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
-    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span><em class="tag">' + esc(DEF[p][0]) + '</em> ' + esc(DEF[p][1]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
+    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span>' + esc(DEF[p][2]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
   let ci = linked ? QS.length + 1 : 0, cSaved = null, moving = false, viewing = false;
 
   function copyText(text, statusEl, okMsg) {
@@ -297,7 +312,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     $('cbar').style.width = (ci / (N + 1) * 100) + '%';
     $('count').textContent = ci === 0 || ci > N ? '' : ci + ' of ' + N;
     if (ci === 0) {
-      box.innerHTML = '<span class="eyebrow">Personal check-up</span><h1 tabindex="-1">How am I living FAST Forward?</h1>' +
+      box.innerHTML = '<span class="eyebrow">FAST Forward check-up</span><h1 tabindex="-1">How am I getting and using feedback?</h1>' +
         '<p class="help">' + N + ' statements about you. It takes about 3 minutes.</p>' +
         '<ol class="how">' + HOW.map(h => '<li><span>' + esc(h) + '</span></li>').join('') + '</ol>';
     } else if (ci <= N) {
@@ -311,9 +326,9 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       if (linked) {
-        box.innerHTML = NOTE + BASED + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
-          resultsHtml(linked.scores) +
-          '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
+        box.innerHTML = NOTE + '<h1 class="sum-h" tabindex="-1">Full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
+          '<div class="report">' + resultsHtml(linked.scores) + '</div>' +
+          BOOK + '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>';
       } else {
         const prev = rec.id ? st.checks[st.checks.findIndex(c => c.id === rec.id) + 1] : null;
         const em = myEmail(), onWay = em && !viewing && (rec.mail === 'sending' || rec.mail === 'sent');
@@ -321,8 +336,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
           ? '<div class="sent"><h1 tabindex="-1">Your full report is on its way</h1><span>We\'ve emailed it to <u>' + esc(em) + '</u>. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>'
           : '<div class="sent"><h1 tabindex="-1">Your full report is ready</h1><span>' + (rec.mail === 'failed' ? 'We couldn\'t email it this time, so open it here. ' : '') + 'It shows all 12 statements, with why each one matters and what to try next.</span>' +
             (rec.scores && Object.keys(rec.scores).length ? '<a class="btn primary" href="./?r=' + toCode(rec) + '">Open my full report</a>' : '') + '</div>') +
-          BASED + '<h2 class="sum-h">Your summary</h2>' + (rec.date ? '<span class="eyebrow sum-eyebrow">' + esc(fmt(rec.date)) + '</span>' : '') + summaryHtml(rec.scores) +
-          '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK +
+          '<h2 class="sum-h">Mini report</h2>' + (rec.date ? '<span class="eyebrow sum-eyebrow">' + esc(fmt(rec.date)) + '</span>' : '') + summaryHtml(rec.scores) +
+          BOOK +
           (prev ? '<div class="card"><b>Previous check-up</b><span>' + esc(fmt(prev.date)) + '</span><button type="button" class="last" id="clast">See my previous results</button></div>' : '');
       }
     }
