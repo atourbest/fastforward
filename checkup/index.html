@@ -102,7 +102,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.0)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.1)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -182,12 +182,10 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     up: '<svg class="ico up" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17 9"/></svg>',
     down: '<svg class="ico down" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
   };
-  // A short opener for each response. The first name, if we have one, is used once per element.
+  // A short opener for each response.
   const YAY = ['Nice one', 'Spot on', 'Great work', 'Love it', 'Perfect', 'Keep it up'];
   const NUDGE = ['Not yet', 'One to try', 'Easy win here', 'Worth a go', 'Next step', 'Start small'];
-  const firstName = () => { try { return (localStorage.getItem('ff-checkup-name') || '').trim().split(/\s+/)[0] || ''; } catch (e) { return ''; } };
-  const lead = (q, yes) => { const i = QS.indexOf(q), n = firstName(), w = (yes ? YAY : NUDGE)[i % 6];
-    return w + (n && i % 3 === 0 ? ', ' + n : '') + (yes ? '!' : '.'); };
+  const lead = (q, yes) => (yes ? YAY : NUDGE)[QS.indexOf(q) % 6] + (yes ? '!' : '.');
   // Each element: its name, its definition and every statement, agreed first.
   const resultsHtml = sc =>
       PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
