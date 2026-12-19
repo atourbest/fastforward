@@ -76,13 +76,16 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .sent { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; border: 1px solid var(--line); margin: 6px 0 10px; }
 .sent h1 { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 0; outline: none; }
 .sent { margin-top: 0 !important; }
-.sum-h { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 16px 0 0; }
+.sum-h { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 16px 0 0; outline: none; }
 .sum-eyebrow { display: block; margin-top: 2px; }
 .sum .tag { font-style: normal; font-weight: 600; color: var(--fg); }
 .foot a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .sent span { font-size: 15px; line-height: 1.45; }
 .sent .fine2 { font-size: 13px; color: var(--muted); }
 a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; padding: 0 18px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; }
+.note { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.note p { margin: 0; font-size: 17px; line-height: 1.5; }
+.note img { width: 48px; height: auto; display: block; margin-top: 2px; }
 .based { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 14px; border-radius: 6px; background: var(--tint); margin-bottom: 8px; }
 .based img { width: 44px; height: auto; border-radius: 2px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: block; }
 .based > span { display: flex; flex-direction: column; gap: 2px; }
@@ -146,7 +149,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
   <p class="foot">Your report link is sent to your email.<br><a href="https://getfastforward.com">getfastforward.com</a></p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.3)</p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.4)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -220,7 +223,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     'Read each statement and tap Agree or Disagree. The next one appears by itself.',
     'Answer for what you actually do, not what you mean to do.',
     'Tap Back if you want to change an answer.',
-    'At the end you see every statement, sorted by element. Only you see your answers.'
+    'At the end you see your summary, and your full report is emailed to you.'
   ];
   const cd = () => st.checkDraft || (st.checkDraft = { scores: {} });
   const avg = (scores, part) => { const v = QS.filter(q => q.p === part && scores[q.t]); return v.length ? { y: v.filter(q => isYes(scores[q.t])).length, n: v.length } : null; };
@@ -249,6 +252,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     return { scores, date: parseInt(m[2], 36) * 864e5 }; };
   const linked = fromCode(new URLSearchParams(location.search).get('r'));
   const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
+  const NOTE = '<div class="note"><p>Thanks for taking my FAST Forward check-up.</p><p>It\'s tempting to go straight to your crosses and feel bad about them. Try this instead: pick one statement you\'d like to answer differently a month from now.</p>' +
+    '<picture><source srcset="/images/signature-white.png" media="(prefers-color-scheme: dark)"><img src="/images/signature-jason.png" alt="Jason" width="110" height="68"></picture></div>';
   const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
   const BOOK = '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
     '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
@@ -299,7 +304,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       if (linked) {
-        box.innerHTML = '<span class="eyebrow">Your full report · ' + esc(fmt(linked.date)) + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' + BASED +
+        box.innerHTML = NOTE + BASED + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
           resultsHtml(linked.scores) +
           '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
       } else {
@@ -312,7 +317,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
           '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK;
       }
     }
-    $('cback').hidden = ci === 0 || !!cSaved;
+    $('cback').hidden = ci === 0 || !!cSaved || !!linked;
     // On a statement, Next shows only once it has an answer (after going Back), so nobody has to tap the same answer again.
     $('cnext').hidden = ci > 0 && !(ci <= N && cd().scores[QS[ci - 1].t] != null);
     $('cnext').textContent = ci === 0 ? 'Start' : ci === N ? 'See my results' : 'Next';
