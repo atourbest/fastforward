@@ -20,7 +20,7 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body); }
   catch { return { statusCode: 400, body: JSON.stringify({ error: 'Invalid JSON' }) }; }
 
-  const { email, listId, firstName, consent } = body;
+  const { email, listId, firstName, consent, report } = body;
   if (!email || !listId) {
     return { statusCode: 400, body: JSON.stringify({ error: 'email and listId required' }) };
   }
@@ -42,17 +42,29 @@ exports.handler = async (event) => {
 
   const contact = { email, lists: [list] };
   if (firstName && String(firstName).trim()) contact.first_name = String(firstName).trim().slice(0, 100);
+  // The check-up sends a short report code (answers + day). It is saved on the contact as the custom
+  // field "ff_report", which the report email uses to build the link to their full report.
+  const hasReport = list === 694896 && typeof report === 'string' && /^[0-9a-z]{1,3}-[0-9a-z]{1,5}$/.test(report);
+  if (hasReport) contact.contact_fields = [{ name: 'ff_report', value: report }];
 
   try {
-    const response = await fetch('https://api.sendfox.com/contacts', {
+    const send = (c) => fetch('https://api.sendfox.com/contacts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify(contact)
+      body: JSON.stringify(c)
     });
-    const data = await response.json();
+    let response = await send(contact);
+    // field = whether SendFox accepted the report code. If it refuses the request with the code in it,
+    // sign them up without it so the sign-up itself is not lost; the page then shows the report link itself.
+    let field = hasReport && response.ok;
+    if (hasReport && !response.ok) {
+      const plain = Object.assign({}, contact); delete plain.contact_fields;
+      response = await send(plain);
+    }
+    const data = await response.json().catch(() => ({}));
     // 422 treated as "already exists" -- ASSUMPTION, verify against SendFox docs
     if (response.ok || response.status === 422) {
-      return { statusCode: 200, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ success: true }) };
+      return { statusCode: 200, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ success: true, field }) };
     }
     return { statusCode: response.status, body: JSON.stringify({ error: data.message || 'Signup failed' }) };
   } catch (err) {

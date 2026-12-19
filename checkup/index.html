@@ -23,10 +23,11 @@
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.5;
   padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-x: clip; }
 .app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-.top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.brand { font-family: var(--display); font-weight: 700; font-size: 20px; }
-.brand em { font-style: normal; color: var(--accent-ink); }
-.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.top-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.brand { display: block; line-height: 0; }
+.brand img { height: 26px; width: auto; display: block; }
+.gate-product img { height: 24px; width: auto; display: block; margin: 0 auto; }
+.count { justify-self: end; white-space: nowrap; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar { height: 6px; border-radius: 1px; background: var(--line); overflow: hidden; }
 .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
 @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
@@ -58,6 +59,35 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .res .pick:first-of-type { margin-top: 6px; }
 .def { font-size: 14px; color: var(--muted); line-height: 1.4; margin-bottom: 4px; }
+.def b { color: var(--fg); font-weight: 600; }
+.sums { display: flex; flex-direction: column; }
+.sum { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.sum:last-child { border-bottom: 1px solid var(--line); }
+.sum .pico { width: 32px; height: 32px; stroke-width: 1.8; }
+.sum > span { display: flex; flex-direction: column; gap: 2px; }
+.sum > span b { font-family: var(--display); font-size: 18px; line-height: 1.2; }
+.sum > span span { font-size: 14px; color: var(--muted); }
+.sum .segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.sum .segs i { height: 14px; border-radius: 3px; background: var(--line); }
+.sum .segs i.on { background: var(--good); }
+.sum { align-items: start; }
+.sum strong { font-family: var(--display); font-size: 28px; line-height: 1; color: var(--accent-ink); }
+.sum strong i { font-style: normal; font-size: 14px; font-weight: 500; color: var(--muted); }
+.sent { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; border: 1px solid var(--line); margin: 6px 0 10px; }
+.sent h1 { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 0; outline: none; }
+.sent { margin-top: 0 !important; }
+.sum-h { font-family: var(--display); font-size: 20px; line-height: 1.25; margin: 16px 0 0; }
+.sum-eyebrow { display: block; margin-top: 2px; }
+.sum .tag { font-style: normal; font-weight: 600; color: var(--fg); }
+.foot a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.sent span { font-size: 15px; line-height: 1.45; }
+.sent .fine2 { font-size: 13px; color: var(--muted); }
+a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; padding: 0 18px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; }
+.based { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 14px; border-radius: 6px; background: var(--tint); margin-bottom: 8px; }
+.based img { width: 44px; height: auto; border-radius: 2px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: block; }
+.based > span { display: flex; flex-direction: column; gap: 2px; }
+.based b { font-family: var(--display); font-size: 15px; }
+.based span span { font-size: 14px; color: var(--muted); line-height: 1.35; }
 .res + .res { margin-top: 14px; }
 .pick strong { display: block; font-weight: 600; }
 .pick .why { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
@@ -97,29 +127,29 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 </style></head><body>
 
 <div class="app">
-  <div class="top-row"><span class="brand">FAST <em>Forward</em></span><span class="count" id="count"></span></div>
+  <div class="top-row"><span></span><span class="brand"><img src="../images/wordmark-checkup.png" alt="FAST Forward" width="1483" height="223"></span><span class="count" id="count"></span></div>
   <div class="bar" aria-hidden="true"><div id="cbar"></div></div>
   <section class="step" id="cbox"></section>
   <div class="nav"><button id="cback" type="button">Back</button><button class="primary" id="cnext" type="button">Start</button></div>
-  <p class="foot">Your answers stay on this device.</p>
-  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.1)</p>
+  <p class="foot">Your report link is sent to your email.<br><a href="https://getfastforward.com">getfastforward.com</a></p>
+  <p class="foot">© 2026 Jason Moore. All rights reserved. (v1.2)</p>
 </div>
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <form class="gate-sheet" id="gateForm" novalidate>
     <div class="gate-grip" aria-hidden="true"></div>
-    <p class="gate-product">FAST Forward</p>
+    <p class="gate-product"><img src="../images/wordmark-checkup.png" alt="FAST Forward"></p>
     <h2 class="gate-title" id="gateTitle">CHECK-UP</h2>
     <ul>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>12 quick statements on how you're living FAST Forward</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>See every statement you agree and disagree with, by element</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>12 quick statements on how you ask for and use feedback</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Your full report, emailed to you when you finish</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>New tools and updates when they launch</li>
     </ul>
     <input type="email" id="gateEmail" placeholder="your@email.com" autocomplete="email" inputmode="email" aria-label="Your email">
     <label class="agree"><input type="checkbox" id="gateAgree"><span>I agree to receive emails from Jason Moore. You can unsubscribe at any time.</span></label>
     <button type="submit" class="go" id="gateGo">Start my check-up</button>
     <p class="gate-msg" id="gateMsg" role="status"></p>
-    <p class="fine">Only your email is shared. Your answers never leave this phone.</p>
+    <p class="fine">When you finish, we save your answers with your email so your report link works.</p>
   </form>
 </div>
 
@@ -161,11 +191,12 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     ['Did I do my best today?', 'At the end of each day, I honestly ask myself whether I did my best.', "This is the question that matters. You can't always control whether you succeeded, but you can always answer whether you did your best. Asking it honestly every day keeps the standard yours.", "Ask yourself tonight: did I do my best? You can't always control how the day turns out, but you can always answer that. Judging the day by results alone hides the effort, which is the part you can change tomorrow."],
     ['Did I do my best today?', 'I end each day by setting my intention to do my best tomorrow.', "Setting your intention gives tomorrow a head start. Saying you intend to do your best makes you more likely to follow through, and it lets you close today whether it went well or badly.", "End the day by deciding to do your best tomorrow. Stating your intention makes you more likely to follow through. It takes a few seconds and it lets you close today, whether it went well or badly."]
   ].map(([p, t, y, n]) => ({ p, t, y, n }));
+  // Each element: a short tag line, then a one-sentence tie back to the book.
   const TERMS = [
-    ['The FAST ask', 'Frequently Asking for Simple and Tactical, Forward-focused advice.'],
-    ['FAST360', 'Asking at least one person above you, one peer and one person below you for advice, then following up a couple of months later.'],
-    ['ETC1', 'Environment is everything, Track it all, Consistency beats intensity, 1 thing at a time. How you make a new habit stick.'],
-    ['Did I do my best today?', 'A daily reflection on your focus, your effort, what you did, and your intention for tomorrow.']
+    ['The FAST ask', ['The heart of FAST Forward.', 'In the book, Alex Parker learns from Dr. Chen to ask frequently for simple, tactical, forward-focused advice, and it changes how he leads.']],
+    ['FAST360', ['The all-round view.', 'In the book, Dr. Chen advises Alex to get more perspectives by asking one person above him, one peer and one person below him, and then following up.']],
+    ['ETC1', ['How to make feedback stick.', 'In the book, when Alex realises he isn\'t acting on the advice he\'s receiving, he uses ETC1 to make the habit stick.']],
+    ['Did I do my best today?', ['The daily check-in.', 'In the book, Dr. Chen advises Alex to ask himself a few simple questions every evening.']]
   ];
   const DEF = Object.fromEntries(TERMS);
   const HOW = [
@@ -189,22 +220,52 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   // Each element: its name, its definition and every statement, agreed first.
   const resultsHtml = sc =>
       PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
-        return '<div class="res"><h2>' + PART_ICON[p] + esc(p) + '</h2><span class="def">' + esc(DEF[p]) + '</span>' +
+        return '<div class="res"><h2>' + PART_ICON[p] + esc(p) + '</h2><span class="def"><b>' + esc(DEF[p][0]) + '</b> ' + esc(DEF[p][1]) + '</span>' +
           QS.filter(q => q.p === p && sc[q.t]).sort((x, y) => isYes(sc[y.t]) - isYes(sc[x.t]))
             .map(q => '<div class="pick">' + (isYes(sc[q.t]) ? ICON.up : ICON.down) + '<span><span class="sr">' + (isYes(sc[q.t]) ? 'Agree: ' : 'Disagree: ') + '</span>' + '<strong>' + esc(q.t) + '</strong><span class="why"><b class="' + (isYes(sc[q.t]) ? 'yay' : 'nudge') + '">' + esc(lead(q, isYes(sc[q.t]))) + '</b> ' + esc(isYes(sc[q.t]) ? q.y : q.n) + '</span></span></div>').join('') +
           '</div>'; }).join('');
-  let ci = 0, cSaved = null, moving = false, viewing = false;
+  // A report link carries the 12 answers and the date as a short code, so it opens on any device.
+  const toCode = rec => parseInt(QS.map(q => isYes(rec.scores[q.t]) ? '1' : '0').join(''), 2).toString(36) + '-' + Math.floor((rec.date || Date.now()) / 864e5).toString(36);
+  const fromCode = c => { const m = /^([0-9a-z]{1,3})-([0-9a-z]{1,5})$/.exec(c || ''); if (!m) return null;
+    const n = parseInt(m[1], 36); if (!(n >= 0 && n < 4096)) return null;
+    const bits = n.toString(2).padStart(12, '0'), scores = {}; QS.forEach((q, i) => { scores[q.t] = bits[i] === '1' ? 'yes' : 'no'; });
+    return { scores, date: parseInt(m[2], 36) * 864e5 }; };
+  const linked = fromCode(new URLSearchParams(location.search).get('r'));
+  const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
+  const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
+  const BOOK = '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
+    '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
+    '<span><b>Go deeper with the book</b><span>FAST Forward, the leadership fable behind the check-up.</span><i>Get it on Amazon</i></span></a>';
+  // The summary shown straight after the last statement: one score for each element.
+  const summaryHtml = sc => '<div class="sums">' + PARTS.map(p => { const a = avg(sc, p); if (!a) return '';
+    return '<div class="sum">' + PART_ICON[p] + '<span><b>' + esc(p) + '</b><span><em class="tag">' + esc(DEF[p][0]) + '</em> ' + esc(DEF[p][1]) + '</span><span class="segs" role="img" aria-label="' + a.y + ' of ' + a.n + ' agreed">' + [0, 1, 2].slice(0, a.n).map(i => '<i' + (i < a.y ? ' class="on"' : '') + '></i>').join('') + '</span></span></div>'; }).join('') + '</div>';
+  let ci = linked ? QS.length + 1 : 0, cSaved = null, moving = false, viewing = false;
 
   function copyText(text, statusEl, okMsg) {
     const fallback = () => { statusEl.textContent = 'Copying is blocked here. Try again from the page in your browser.'; };
     try { navigator.clipboard.writeText(text).then(() => { statusEl.textContent = okMsg; }, fallback); } catch (e) { fallback(); }
   }
 
+  // Sends the email address and this check-up's report code to SendFox when they finish.
+  // The first one from this device triggers the report email; later ones show the report link on the page.
+  const SENT = 'ff-checkup-report-sent';
+  function sendReport(rec) {
+    const em = myEmail(); let first = false;
+    try { first = !localStorage.getItem(SENT); } catch (e) {}
+    if (!em || location.protocol !== 'https:') { if (em && first && new URLSearchParams(location.search).has('gate')) rec.mail = 'sent'; return; }
+    rec.mail = first ? 'sending' : 'again'; save();
+    fetch('/.netlify/functions/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: em, listId: 694896, consent: true, report: toCode(rec) }) })
+      .then(r => r.json().catch(() => ({})).then(d => { if (!r.ok || !d.success || d.field === false) throw new Error('x'); }))
+      .then(() => { if (first) { rec.mail = 'sent'; try { localStorage.setItem(SENT, new Date().toISOString()); } catch (e) {} save(); } })
+      .catch(() => { if (first) { rec.mail = 'failed'; save(); if (cSaved === rec.id && ci > QS.length) renderCheck(false); } });
+  }
+
   function renderCheck(focus) {
     const N = QS.length, box = $('cbox'), last = st.checks[0];
     if (ci > N + 1) ci = N + 1;
     $('cbar').style.width = (ci / (N + 1) * 100) + '%';
-    $('count').textContent = ci === 0 || ci > N ? '' : 'Statement ' + ci + ' of ' + N;
+    $('count').textContent = ci === 0 || ci > N ? '' : ci + ' of ' + N;
     if (ci === 0) {
       box.innerHTML = '<span class="eyebrow">Personal check-up</span><h1 tabindex="-1">How am I living FAST Forward?</h1>' +
         '<p class="help">' + N + ' statements about you. It takes about 3 minutes.</p>' +
@@ -217,16 +278,22 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     } else {
       if (!cSaved && Object.keys(cd().scores).length) {
         const nr = { id: 'c' + Date.now().toString(36), date: Date.now(), scores: Object.assign({}, cd().scores) };
-        st.checks.unshift(nr); st.checkDraft = null; cSaved = nr.id; save();
+        st.checks.unshift(nr); st.checkDraft = null; cSaved = nr.id; save(); sendReport(nr);
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
-      box.innerHTML = '<span class="eyebrow">Your results' + (rec.date ? ' · ' + esc(fmt(rec.date)) : '') + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' +
-        resultsHtml(rec.scores) +
-        (cSaved && !viewing ? '<p class="help">Saved on this device.</p>' : '') +
-        '<div class="nav"><button id="ccopy" type="button">Copy my answers</button><button class="primary" id="cagain" type="button">Done</button></div><div class="status" id="cstatus" role="status"></div>' +
-        '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
-        '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
-        '<span><b>Go deeper with the book</b><span>FAST Forward, the leadership fable behind the check-up.</span><i>Get it on Amazon</i></span></a>';
+      if (linked) {
+        box.innerHTML = '<span class="eyebrow">Your full report · ' + esc(fmt(linked.date)) + '</span><h1 tabindex="-1">Here\'s where you are.</h1>' + BASED +
+          resultsHtml(linked.scores) +
+          '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
+      } else {
+        const em = myEmail(), onWay = em && (rec.mail === 'sending' || rec.mail === 'sent');
+        box.innerHTML = (onWay
+          ? '<div class="sent"><h1 tabindex="-1">Your full report is on its way</h1><span>We\'ve emailed it to <u>' + esc(em) + '</u>. It shows all 12 statements, with why each one matters and what to try next.</span><span class="fine2">Can\'t see it? Check your spam folder.</span></div>'
+          : '<div class="sent"><h1 tabindex="-1">Your full report is ready</h1><span>' + (rec.mail === 'failed' ? 'We couldn\'t email it this time, so open it here. ' : '') + 'It shows all 12 statements, with why each one matters and what to try next.</span>' +
+            (rec.scores && Object.keys(rec.scores).length ? '<a class="btn primary" href="./?r=' + toCode(rec) + '">Open my full report</a>' : '') + '</div>') +
+          BASED + '<h2 class="sum-h">Your summary</h2>' + (rec.date ? '<span class="eyebrow sum-eyebrow">' + esc(fmt(rec.date)) + '</span>' : '') + summaryHtml(rec.scores) +
+          '<div class="nav"><button class="primary" id="cagain" type="button">Done</button></div>' + BOOK;
+      }
     }
     $('cback').hidden = ci === 0 || !!cSaved;
     // On a statement, Next shows only once it has an answer (after going Back), so nobody has to tap the same answer again.
@@ -264,7 +331,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
   // Shown on the live https site, or anywhere with ?gate in the address for previews.
   const SIGNED = 'ff-checkup-signed-up', LIST_ID = 694896;
   const gateApplies = location.protocol === 'https:' || new URLSearchParams(location.search).has('gate');
-  if (gateApplies && !localStorage.getItem(SIGNED)) { $('gate').hidden = false; document.documentElement.style.overflow = 'hidden'; }
+  if (gateApplies && !linked && !localStorage.getItem('ff-checkup-email')) { $('gate').hidden = false; document.documentElement.style.overflow = 'hidden'; }
   $('gateForm').addEventListener('submit', async e => {
     e.preventDefault();
     const email = $('gateEmail').value.trim(), msg = $('gateMsg'), btn = $('gateGo');
@@ -272,9 +339,8 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
     if (!$('gateAgree').checked) { msg.textContent = 'Please tick the box to agree to emails.'; return; }
     btn.disabled = true; msg.textContent = ''; btn.textContent = 'Starting\u2026';
     try {
-      const r = await fetch('/.netlify/functions/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, listId: LIST_ID, consent: true }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+      // Nothing is sent yet. The email and the report code go to SendFox when they finish (see sendReport).
+      try { localStorage.setItem('ff-checkup-email', email); } catch (err) {}
       try { localStorage.setItem(SIGNED, new Date().toISOString()); } catch (err) {}
       $('gate').hidden = true; document.documentElement.style.overflow = '';
     } catch (err) { msg.textContent = err.message; btn.disabled = false; btn.textContent = 'Start my check-up'; }
