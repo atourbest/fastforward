@@ -83,6 +83,9 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px
 .sent span { font-size: 15px; line-height: 1.45; }
 .sent .fine2 { font-size: 13px; color: var(--muted); }
 a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; padding: 0 18px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; }
+.note { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.note p { margin: 0; font-size: 17px; line-height: 1.5; }
+.note img { width: 96px; height: auto; display: block; margin-top: 2px; }
 .based { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 14px; border-radius: 6px; background: var(--tint); margin-bottom: 8px; }
 .based img { width: 44px; height: auto; border-radius: 2px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: block; }
 .based > span { display: flex; flex-direction: column; gap: 2px; }
@@ -249,6 +252,8 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
     return { scores, date: parseInt(m[2], 36) * 864e5 }; };
   const linked = fromCode(new URLSearchParams(location.search).get('r'));
   const myEmail = () => { try { return localStorage.getItem('ff-checkup-email') || ''; } catch (e) { return ''; } };
+  const NOTE = '<div class="note"><p>Thanks for taking the check-up.</p><p>This report isn\'t a score. It\'s a list of small things you can start doing. Look for the crosses, pick one, and start there.</p>' +
+    '<picture><source srcset="/images/signature-white.png" media="(prefers-color-scheme: dark)"><img src="/images/signature-jason.png" alt="Jason" width="110" height="68"></picture></div>';
   const BASED = '<div class="based"><img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="44" height="63"><span><b>This assessment is based on FAST Forward</b><span>The leadership fable by Jason Moore.</span></span></div>';
   const BOOK = '<a class="book" href="https://www.amazon.com/Fast-Forward-Leadership-Fable-feedback-ebook/dp/B0G4FHDMD7" target="_blank" rel="noopener">' +
     '<img src="/images/cover-checkup.webp" alt="FAST Forward book cover" width="80" height="115">' +
@@ -299,7 +304,7 @@ a.btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content:
       }
       const rec = (cSaved && st.checks.find(c => c.id === cSaved)) || { scores: cd().scores };
       if (linked) {
-        box.innerHTML = BASED + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
+        box.innerHTML = NOTE + BASED + '<h1 class="sum-h" tabindex="-1">Your full report</h1><span class="eyebrow sum-eyebrow">' + esc(fmt(linked.date)) + '</span>' +
           resultsHtml(linked.scores) +
           '<div class="nav"><a class="btn primary" href="./">Take the check-up again</a></div>' + BOOK;
       } else {
